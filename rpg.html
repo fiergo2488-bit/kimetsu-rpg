@@ -436,6 +436,34 @@ html:not(.rp-embed) body .page.narrow > .rp-sec{max-width:1040px!important}
 .rp-wrap.land #cMeN{line-height:1.35!important;padding-top:2px;font-size:13px!important}
 .rp-wrap.land #cMe .rp-bar{height:9px!important;margin-right:74px;overflow:visible!important}
 .rp-wrap.land #cMe .rp-bar span{inset:auto!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%);text-align:left!important;font-size:11px!important;line-height:1!important;white-space:nowrap}
+/* 검수 후속 2 (11-28 15:00) */
+.rp-wrap:not(.land) #cMe .rp-bar{height:18px!important}
+.rp-wrap:not(.land) #cMe .rp-bar span{font-size:12px!important;line-height:18px!important}
+.rp-wrap:not(.land) #cMeN{font-size:12.5px!important;letter-spacing:-.02em}
+/* 가로: '빠른 전투'는 스킬 판 아래 빈칸에 정식 버튼으로 */
+.rp-wrap.land .rp-ring .qk{left:10px!important;top:auto!important;bottom:calc(var(--ph,90px) + 10px)!important;width:calc(var(--pw,190px) - 20px);z-index:3;text-align:center;background:var(--ju)!important;color:var(--onju)!important;border:0!important;border-radius:999px!important;box-shadow:inset 0 0 0 1px var(--gd),0 3px 0 var(--ju2)!important;font:800 13px/1 var(--g-ui)!important;padding:10px 0!important}
+/* 세로 전투도 숫자는 막대 오른쪽 밖에(막대 안에선 위아래가 잘림) */
+.rp-wrap:not(.land) #cMe .rp-bar{height:11px!important;margin-right:66px;overflow:visible!important}
+.rp-wrap:not(.land) #cMe .rp-bar span{inset:auto!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%);text-align:left!important;font-size:12px!important;line-height:1!important;white-space:nowrap;text-shadow:0 0 3px #000}
+.rp-wrap:not(.land) #cMe .rp-bar>i{border-radius:99px}
+.rp-wrap:not(.land) #cMeN{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12px!important;line-height:1.2!important}
+/* 검수 후속 3 (11-28 15:20): 세로 전투 — 막대는 칸 폭 가득, 숫자는 막대 위 오른쪽 끝 작은 글씨. 주인공 칸을 넓힌다 */
+.rp-wrap:not(.land) #cMe{flex:1.7}
+.rp-wrap:not(.land) #cPets{flex:.9}
+.rp-wrap:not(.land) #cMe .rp-bar{height:9px!important;margin-right:0!important;overflow:visible!important}
+.rp-wrap:not(.land) #cMe .rp-bar:has(span){margin-top:12px}
+.rp-wrap:not(.land) #cMe .rp-bar span{inset:auto!important;left:auto!important;right:0!important;top:auto!important;bottom:calc(100% + 1px)!important;transform:none!important;text-align:right!important;font-size:10.5px!important;line-height:1!important;color:#efe6d4!important}
+/* '빠른 전투'는 세로·가로 모두 보조 버튼(.b2) 모양 */
+.rp-wrap .rp-ring .qk{background:var(--bt-dark)!important;color:var(--bt-txt)!important;border:0!important;border-radius:999px!important;box-shadow:inset 0 0 0 1.5px var(--gd),0 3px 8px rgba(0,0,0,.4)!important;font:700 13px/1 var(--g-ui)!important}
+.rp-wrap:not(.land) .rp-ring .qk{padding:8px 14px!important}
+.rp-wrap.land .rp-ring .qk{background:var(--bt-dark)!important;color:var(--bt-txt)!important;box-shadow:inset 0 0 0 1.5px var(--gd),0 3px 8px rgba(0,0,0,.4)!important;font:700 13px/1 var(--g-ui)!important}
+.rp-wrap:not(.land) #cMe .rp-bar{flex:none!important;height:9px!important}
+.rp-wrap:not(.land) #cMe .rp-bar:has(span){margin-top:11px}
+.rp-wrap:not(.land) #cMe{gap:2px;padding-top:3px;padding-bottom:3px}
+.rp-wrap:not(.land) #cMeN{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.25!important}
+.rp-wrap:not(.land) #cMe .rp-bar:has(span){margin-top:4px}
+.rp-wrap:not(.land) #cMe .rp-bar{height:12px!important}
+.rp-wrap:not(.land) #cMe .rp-bar span{bottom:auto!important;top:50%!important;right:6px!important;transform:translateY(-50%)!important;font-size:11px!important;font-weight:900!important;color:#fff!important;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 0 #000!important}
 </style>
 </head>
 <body>
@@ -5393,7 +5421,7 @@ function blogBot(){try{const lg=$("blog"),wr=$("wrap");if(!lg||lg.hidden)return 
 
 /* 스킬 판 자리: 가로 = 왼쪽 세로줄 전체(위~동료 칸 위), 세로 = 동료 칸 바로 위 가로 띠 */
 function skpW(){const wr=$("wrap");return Math.round(Math.max(170,Math.min(230,wr.clientWidth*.25)))}
-function skpStyle(ph){if(LAND){const pw=skpW();$("wrap").style.setProperty("--pw",pw+"px");return `left:0;top:0;bottom:${ph}px;width:${pw}px`}return `left:8px;right:8px;bottom:${ph+8}px`}
+function skpStyle(ph){if(LAND){const pw=skpW();$("wrap").style.setProperty("--pw",pw+"px");$("wrap").style.setProperty("--ph",ph+"px");return `left:0;top:0;bottom:${ph}px;width:${pw}px`}return `left:8px;right:8px;bottom:${ph+8}px`}
 /* 가로 전투 그림을 스킬 판 오른쪽 남은 칸에 맞춘다(크기·가운데) */
 function btFit(){if(!LAND){return}const wr=$("wrap");if(mode!=="battle"||!wr.clientWidth){BT.s=1.15;BT.x=W/2-390*1.15;BT.y=345-425*1.15;return}
   const x0=skpW()*W/wr.clientWidth,av=W-x0,s=1.15*Math.min(1,av/(W*.8));BT.s=s;BT.x=x0+av/2-390*s;BT.y=345-425*s+(1.15-s)*120+28}
