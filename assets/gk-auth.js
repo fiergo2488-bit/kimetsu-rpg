@@ -41,6 +41,7 @@
     projectId: "kimetsu-play",
     appId: "1:874874505012:web:9d88e685ab76f3d9cb8761"
   };
+  var APPCHECK_KEY = "6LciuzYuAAAAAEHbdachdeDyeZYDmaPhgul5676J"; /* reCAPTCHA v3 사이트 키(공개) */
   var core = null, cur = null, fns = [], fsP = null;
   var mods = {};
   function sdk(name) { return mods[name] || (mods[name] = import(V + name + ".js").catch(function (e) { delete mods[name]; throw e; })); }
@@ -49,9 +50,11 @@
 
   function init() {
     if (core) return core;
-    core = Promise.all([sdk("firebase-app"), sdk("firebase-auth")]).then(function (m) {
-      var A = m[0], U = m[1];
+    core = Promise.all([sdk("firebase-app"), sdk("firebase-auth"), sdk("firebase-app-check").catch(function () { return null; })]).then(function (m) {
+      var A = m[0], U = m[1], AC = m[2];
       var app = A.getApps().filter(function (a) { return a.name === "gk"; })[0] || A.initializeApp(CFG, "gk");
+      /* 11-28 App Check(reCAPTCHA v3). 사이트 키는 공개용. 실패해도 로그인은 계속(강제 전 모니터링 단계) */
+      if (AC && !app._gkAC) { try { AC.initializeAppCheck(app, { provider: new AC.ReCaptchaV3Provider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); app._gkAC = 1; } catch (e) {} }
       var auth;
       try { auth = U.initializeAuth(app, { persistence: [U.indexedDBLocalPersistence, U.browserLocalPersistence], popupRedirectResolver: U.browserPopupRedirectResolver }); }
       catch (e) { auth = U.getAuth(app); }
