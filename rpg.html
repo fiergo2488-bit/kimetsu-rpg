@@ -5917,8 +5917,8 @@ function startScreen(){const sv=load(),el=$("start");el.hidden=false;mode="start
   makeScreen();
   /* 로그인(파이어베이스)은 누를 때만: 게임을 안 하는 방문자는 SDK·익명 계정을 만들지 않는다 */
   if(window.GKAuth&&cloud.on()){const el=$("start"),b=document.createElement("button");b.className="rp-go small";b.textContent="☁️ 다른 기기 기록 불러오기 (구글 연결한 사람)";
-    b.onclick=()=>{if(!cloud.on()){b.textContent="시험 칸에서는 클라우드를 쓰지 않아요";return}b.disabled=true;b.textContent="불러오는 중…";GKAuth.ready().then(u=>u&&cloud.pull()).then(c=>{if(mode!=="start")return;if(!c){b.textContent="이 기기에서 연결된 기록이 없어요";return}
-      startCloud=c;b.disabled=false;b.textContent=`☁️ 이어 하기 (Lv${c.lv} ${nameOf(c.a,c.b)})`;b.onclick=()=>{putLocal(c);begin(c)}}).catch(()=>{b.textContent="불러오지 못했어요"})};el.append(b)}}
+    b.onclick=()=>{if(!cloud.on()){b.textContent="시험 칸에서는 클라우드를 쓰지 않아요";return}b.disabled=true;b.textContent="구글 계정 확인 중…";/* 11-28: 새 기기에서는 구글로 먼저 로그인해야 그 계정 기록을 찾는다 */const RS={inapp:"앱 안 브라우저에서는 구글 로그인이 막혀요. 크롬·사파리로 열어 주세요",offline:"인터넷 연결을 확인해 주세요","popup-blocked":"팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요",cancelled:"로그인을 취소했어요"};const lg=GKAuth.user()&&GKAuth.user().google?Promise.resolve({ok:true}):GKAuth.linkGoogle();lg.then(r=>{if(!r||!r.ok){b.disabled=false;b.textContent=(RS[r&&r.reason]||"구글 로그인을 못 했어요")+" · 다시 누르기";throw 0}b.textContent="불러오는 중…";return GKAuth.ready()}).then(u=>u&&cloud.pull()).then(c=>{if(mode!=="start")return;if(!c){b.disabled=false;b.textContent="이 구글 계정에 저장된 기록이 없어요";return}
+      startCloud=c;b.disabled=false;b.textContent=`☁️ 이어 하기 (Lv${c.lv} ${nameOf(c.a,c.b)})`;b.onclick=()=>{putLocal(c);begin(c)}}).catch(e=>{if(e!==0){b.disabled=false;b.textContent="불러오지 못했어요 · 다시 누르기"}})};el.append(b)}}
 function makeScreen(){const el=$("start");
   el.innerHTML=`<h2>귀살대 수련기</h2><canvas id="pv" width="300" height="300"></canvas>
   <div class="rp-nm"><b id="nmT"></b><button id="dice" aria-label="이름 다시 뽑기">🎲 다른 이름</button></div>
