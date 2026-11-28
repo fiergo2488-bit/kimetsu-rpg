@@ -1,23 +1,23 @@
 /* 공통: 머리말·꼬리말, 등꽃잎 배경, 칼로 베는 화면 전환, 기록 저장, 결과 복사 */
 (function(){
 const GAMES=[
-  {id:"breath",href:"breath.html",title:"나는 어떤 호흡일까?",sub:"8문항 성격 테스트",obj:"katana",c:"#6fa8dc",kind:"테스트"},
-  {id:"hashira",href:"hashira.html",title:"나와 맞는 주는?",sub:"9명의 주 가운데 한 명",obj:"mask",c:"#d4554b",kind:"테스트"},
-  {id:"sword",href:"sword.html",title:"내 일륜도 색깔은?",sub:"칼날이 물드는 색",obj:"katana",c:"#e06a8f",kind:"테스트"},
-  {id:"quiz-basic",href:"quiz-basic.html",title:"귀칼 입문 퀴즈",sub:"10문제, 계급 받기",obj:"lantern",c:"#d4554b",kind:"퀴즈"},
-  {id:"quiz-hard",href:"quiz-hard.html",title:"찐덕후 인증 퀴즈",sub:"생일·이름·뒷이야기",obj:"crow",c:"",kind:"퀴즈"},
+  {id:"breath",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post.html",title:"나는 어떤 호흡일까?",sub:"8문항 성격 테스트",obj:"katana",c:"#6fa8dc",kind:"테스트"},
+  {id:"hashira",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_16.html",title:"나와 맞는 주는?",sub:"9명의 주 가운데 한 명",obj:"mask",c:"#d4554b",kind:"테스트"},
+  {id:"sword",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_169.html",title:"내 일륜도 색깔은?",sub:"칼날이 물드는 색",obj:"katana",c:"#e06a8f",kind:"테스트"},
+  {id:"quiz-basic",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_17.html",title:"귀칼 입문 퀴즈",sub:"10문제, 계급 받기",obj:"lantern",c:"#d4554b",kind:"퀴즈"},
+  {id:"quiz-hard",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_909.html",title:"찐덕후 인증 퀴즈",sub:"생일·이름·뒷이야기",obj:"crow",c:"",kind:"퀴즈"},
   {id:"rush",href:"breath-rush.html",title:"호흡 맞히기 타임어택",sub:"30초 안에 최대한 많이",obj:"wisteria",c:"",kind:"게임"},
-  {id:"chosung",href:"chosung.html",title:"귀칼 초성 퀴즈",sub:"ㅌㅈㄹ 는 누구?",obj:"moon",c:"",kind:"퀴즈"},
+  {id:"chosung",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_127.html",title:"귀칼 초성 퀴즈",sub:"ㅌㅈㄹ 는 누구?",obj:"moon",c:"",kind:"퀴즈"},
   {id:"reaction",href:"reaction.html",title:"혈귀 베기 반응속도",sub:"나타나는 순간 베기",obj:"demon",c:"#d4554b",kind:"게임"},
-  {id:"type16",href:"type16.html",title:"16유형 성격 테스트",sub:"60문항, 닮은 귀칼 캐릭터까지",obj:"mask",c:"#e9b25f",kind:"성격"},
-  {id:"fortune",href:"fortune.html",title:"오늘의 운세",sub:"생년월일로 뽑는 운세 종이 한 장",obj:"lantern",c:"#e8c547",kind:"운세"},
-  {id:"tarot",href:"tarot.html",title:"오늘의 타로",sub:"귀칼 캐릭터 타로 78장",obj:"moon",c:"",kind:"운세"},
+  {id:"type16",href:"https://kimetsu-play.blogspot.com/2026/11/16.html",title:"16유형 성격 테스트",sub:"60문항, 닮은 귀칼 캐릭터까지",obj:"mask",c:"#e9b25f",kind:"성격"},
+  {id:"fortune",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_763.html",title:"오늘의 운세",sub:"생년월일로 뽑는 운세 종이 한 장",obj:"lantern",c:"#e8c547",kind:"운세"},
+  {id:"tarot",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_710.html",title:"오늘의 타로",sub:"귀칼 캐릭터 타로 78장",obj:"moon",c:"",kind:"운세"},
   {id:"rank2048",href:"rank2048.html",title:"귀살대 계급 2048",sub:"같은 계급 합쳐 주까지",obj:"mask",c:"#e9b25f",kind:"게임"},
   {id:"crow-flight",href:"crow-flight.html",title:"꺾쇠까마귀 비행",sub:"등나무 사이로 날갯짓",obj:"crow",c:"",kind:"게임"},
   {id:"tanjiro-run",href:"tanjiro-run.html",title:"탄지로 달리기",sub:"혈귀 넘고 베며 달리기",obj:"katana",c:"#d4554b",kind:"게임"},
   {id:"breath-match",href:"breath-match.html",title:"호흡 문양 맞추기",sub:"여섯 호흡 문양 매치3",obj:"wisteria",c:"",kind:"게임"},
-  {id:"cards",href:"cards.html",title:"귀살대 카드 놀이터",sub:"캐릭터 카드 60장 모으기",obj:"crow",c:"#d8a531",kind:"게임"},
-  {id:"messenger",href:"messenger.html",title:"귀살대 메신저",sub:"캐릭터 26명과 일상톡",obj:"crow",c:"#c4472f",kind:"게임"}
+  {id:"cards",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_22.html",title:"귀살대 카드 놀이터",sub:"캐릭터 카드 60장 모으기",obj:"crow",c:"#d8a531",kind:"게임"},
+  {id:"messenger",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_114.html",title:"귀살대 메신저",sub:"캐릭터 26명과 일상톡",obj:"crow",c:"#c4472f",kind:"게임"}
 ];
 window.SITE={GAMES};
 /* 외국어판 (2026-11-22): <main data-lang="en|es|pt|id|ja"> 인 페이지. 한국어 쇼핑·투표·카톡은 끄고 화면 문구를 그 언어로.
@@ -47,7 +47,7 @@ SITE.EN_PAGES=[
   {"id":"hashira-ja","href":"hashira-ja.html","title":"\u3042\u306a\u305f\u306f\u3069\u306e\u67f1\uff1f\u9b3c\u6ec5\u306e\u5203 \u67f1\u8a3a\u65ad","ko":"hashira","lang":"ja"},
   {"id":"sword-ja","href":"sword-ja.html","title":"\u3042\u306a\u305f\u306e\u65e5\u8f2a\u5200\u306f\u4f55\u8272\uff1f\u9b3c\u6ec5\u306e\u5203 \u65e5\u8f2a\u5200\u8a3a\u65ad","ko":"sword","lang":"ja"},
   {"id":"type16-ja","href":"type16-ja.html","title":"\u9b3c\u6ec5\u306e\u5203 MBTI\u98a816\u30bf\u30a4\u30d7\u8a3a\u65ad\uff5c\u3042\u306a\u305f\u306b\u4f3c\u305f\u30ad\u30e3\u30e9\u306f\u8ab0\uff1f","ko":"type16","lang":"ja"}];/*I18N:end*/
-SITE.EXTRA_PAGES=[{id:"shop",href:"shop.html",title:"귀칼 굿즈샵"}];
+SITE.EXTRA_PAGES=[{id:"shop",href:"https://kimetsu-play.blogspot.com/2026/11/blog-post_142.html",title:"귀칼 굿즈샵"}];
 
 /* 쿠팡 파트너스 배너
    파트너스 사이트 → 다이나믹 배너 → 코드 유형 'iframe' 으로 받은 코드에서 src 주소만 아래에 넣는다.
@@ -174,7 +174,7 @@ SITE.promo=(title="귀칼 팬이 많이 보는 굿즈",n=4,chars=[])=>{
   const mine=rx.length?sh(list.filter(p=>rx.some(r=>r.test(p.name)))):[];
   const pick=mine.slice(0,n).concat(sh(list.filter(p=>!mine.includes(p))).slice(0,Math.max(0,n-mine.length)));
   const el=document.createElement("aside");el.className="promo";el.setAttribute("aria-label","추천 굿즈");
-  el.innerHTML=`${SITE._rl||""}<div class="promo-head"><b>${title}</b><a href="${SITE.shopHref||"shop.html"}">굿즈샵 전체 보기</a></div>${pick.length?`<div class="promo-grid">${pick.map(SITE.productCard).join("")}</div>`:""}${SITE.dealCard()}<div class="promo-sub">종류별로 더 구경하기</div>${SITE.searchChips()}`;
+  el.innerHTML=`${SITE._rl||""}<div class="promo-head"><b>${title}</b><a href="${SITE.shopHref||"https://kimetsu-play.blogspot.com/2026/11/blog-post_142.html"}">굿즈샵 전체 보기</a></div>${pick.length?`<div class="promo-grid">${pick.map(SITE.productCard).join("")}</div>`:""}${SITE.dealCard()}<div class="promo-sub">종류별로 더 구경하기</div>${SITE.searchChips()}`;
   return el;
 };
 /* 결과 화면이 열릴 때 엔진이 부른다 */
@@ -189,7 +189,7 @@ SITE.rankSeal=el=>{try{if(!el||el.querySelector(".seal[data-big]"))return;const 
 SITE.cardRewardBox=box=>{try{if(!window.GKC||!box)return;const pg=box.closest("[data-gk]")||document.querySelector("[data-gk]");const id=(pg&&pg.dataset.gk)||(window.TEST&&TEST.id)||(window.QUIZ&&QUIZ.id)||(location.pathname.split("/").pop()||"").replace(/\.html$/,"");
   if(!id||!GKC.TESTS.some(t=>t[0]===id))return;const old=box.querySelector(".gkc-rw");if(old)old.remove();const done=GKC.testDone(id);
   const d=document.createElement("div");d.className="gkc-rw";
-  d.innerHTML=`<span class="gkc-rw-ic" aria-hidden="true">札</span><div><b>${done?"오늘 이 테스트 카드는 받았어요":"테스트 완료! 귀살대 카드 한 장 받기"}</b><small>${done?"카드 놀이터에서 모은 카드를 확인해 보세요":"카드 놀이터에서 바로 받을 수 있어요 · 테스트마다 하루 한 장"}</small></div><a class="tz-btn" href="cards.html" data-reward="${done?"":id}">${done?"카드 놀이터":"카드 받기"}</a>`;
+  d.innerHTML=`<span class="gkc-rw-ic" aria-hidden="true">札</span><div><b>${done?"오늘 이 테스트 카드는 받았어요":"테스트 완료! 귀살대 카드 한 장 받기"}</b><small>${done?"카드 놀이터에서 모은 카드를 확인해 보세요":"카드 놀이터에서 바로 받을 수 있어요 · 테스트마다 하루 한 장"}</small></div><a class="tz-btn" href="https://kimetsu-play.blogspot.com/2026/11/blog-post_22.html" data-reward="${done?"":id}">${done?"카드 놀이터":"카드 받기"}</a>`;
   box.append(d);if(window.GK_BLOGGER&&SITE.resolveLinks)SITE.resolveLinks()}catch(e){}};
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-reward]");if(!a||!a.dataset.reward)return;e.preventDefault();location.href=a.href.split("#")[0]+"#reward="+a.dataset.reward});
 /* ---------- 해 본 것 기록 (2026-11-27): 홈 첫 화면·놀이터 순서를 '안 해 본 것 먼저'로 돌리고, 결과 아래 '다음 판'을 고른다.
@@ -322,11 +322,11 @@ function chrome(){
   if(EN){document.documentElement.lang=LG;document.documentElement.setAttribute("translate","no");document.documentElement.classList.add("intl");
     document.querySelectorAll("a").forEach(a=>{if(a.textContent.trim()==="기본 콘텐츠로 건너뛰기")a.textContent=t("skip")})}
   if(!BLOG){const top=document.createElement("header");top.className="top";
-  top.innerHTML=EN?`<a class="brand" href="${hr("type16")}">${OBJ.logo()}<span>${t("brand")}</span></a>${EN_NAV}`:`<a class="brand" href="index.html">${OBJ.logo()}<span>귀칼 놀이터</span></a><nav><a href="index.html#play">놀이터</a><a href="index.html#cat=피규어">피규어</a><a href="index.html#cat=굿즈">굿즈</a><a href="index.html#cat=코스프레">코스프레</a><a class="cta" href="index.html#chars">캐릭터별 <span aria-hidden="true">→</span></a></nav>`;
+  top.innerHTML=EN?`<a class="brand" href="${hr("type16")}">${OBJ.logo()}<span>${t("brand")}</span></a>${EN_NAV}`:`<a class="brand" href="https://kimetsu-play.blogspot.com/">${OBJ.logo()}<span>귀칼 놀이터</span></a><nav><a href="https://kimetsu-play.blogspot.com/#play">놀이터</a><a href="https://kimetsu-play.blogspot.com/#cat=피규어">피규어</a><a href="https://kimetsu-play.blogspot.com/#cat=굿즈">굿즈</a><a href="https://kimetsu-play.blogspot.com/#cat=코스프레">코스프레</a><a class="cta" href="https://kimetsu-play.blogspot.com/#chars">캐릭터별 <span aria-hidden="true">→</span></a></nav>`;
   page.prepend(top);}
   else if(EN){const br=document.querySelector(".gk-bar .brand span:last-child");if(br)br.textContent=t("brand");
     const nv=document.querySelector(".gk-bar header.top nav");if(nv){const keep=nv.querySelector(".th-btn");nv.outerHTML=EN_NAV;const n2=document.querySelector(".gk-bar header.top nav");if(keep&&n2)n2.prepend(keep)}
-    const ft=document.querySelector(".gk-foot");if(ft)ft.innerHTML=`<nav><a href="/p/about.html">${t("foot_about")}</a><a href="/p/contact.html">${t("foot_contact")}</a><a href="/p/privacy.html">${t("foot_privacy")}</a></nav>${t("foot_blog")}<br/>${t("foot_copy")}`}
+    const ft=document.querySelector(".gk-foot");if(ft)ft.innerHTML=`<nav><a href="https://kimetsu-play.blogspot.com/p/about.html">${t("foot_about")}</a><a href="https://kimetsu-play.blogspot.com/p/contact.html">${t("foot_contact")}</a><a href="https://kimetsu-play.blogspot.com/p/privacy.html">${t("foot_privacy")}</a></nav>${t("foot_blog")}<br/>${t("foot_copy")}`}
   /* 대가성 문구: 제휴 링크가 있는 페이지는 본문 맨 위에 정해진 문장 그대로 (쇼핑 커넥트 가이드 #7) */
   if(!EN&&(SITE.products().length||SITE.COUPANG_SEARCH.length)){const d0=document.querySelector("p.disclose-top");if(d0){document.querySelectorAll("#disclose").forEach(x=>x.remove())}else{const d=document.createElement("p");d.className="disclose-top";d.textContent=SITE.disclose()+" ";if(SITE.THANKS){const th=document.createElement("span");th.className="thanks";th.textContent=SITE.THANKS;d.append(th);}
     const head=page.querySelector(":scope > header.top");if(head)head.after(d);else page.prepend(d);
