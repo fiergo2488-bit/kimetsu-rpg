@@ -5895,7 +5895,7 @@ const net={on:false,conn:false,asleep:false,uid:null,D:null,db:null,ref:null,off
   write(){if(!this.on||this.asleep||!this.ref||!S)return;const now=performance.now(),gap=now-this.lastW;
     if(gap<400){clearTimeout(this.pend);this.pend=setTimeout(()=>this.write(),410-gap);return}this.lastW=now;
     const r=v=>clamp(Math.round(v),0,4000);
-    this.D.set(this.ref,{a:S.a,b:S.b,s:S.s,g:S.g,lv:clamp(S.lv,1,99)/* RTDB 규칙이 1~99라 Lv100도 99로 보낸다(규칙 변경은 보류 목록) */,x:r(me.x),y:r(me.y),tx:r(me.tx),ty:r(me.ty),e:me.e,t:this.D.serverTimestamp()}).catch(()=>{})},
+    this.D.set(this.ref,{a:S.a,b:S.b,s:S.s,g:S.g,lv:clamp(S.lv,1,100)/* RTDB 규칙 1~100 (11-28 사용자 승인으로 변경) */,x:r(me.x),y:r(me.y),tx:r(me.tx),ty:r(me.ty),e:me.e,t:this.D.serverTimestamp()}).catch(()=>{})},
   /* 동시 접속 100명 한도를 아끼려고 노는 동안만 연결한다: 탭이 숨거나 3분 입력이 없으면 내 칸 지우고 끊기 */
   sleep(){if(!this.on||this.asleep)return;this.asleep=true;const D=this.D;clearTimeout(this.pend);
     try{this.unsub.forEach(f=>f());this.unsub=[];this.others.clear();if(this.ref){D.remove(this.ref).catch(()=>{})}  /* onDisconnect 는 그대로 둔다: remove 가 못 가도 끊기면 서버가 지움 */
