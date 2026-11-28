@@ -53,8 +53,8 @@
     core = Promise.all([sdk("firebase-app"), sdk("firebase-auth"), sdk("firebase-app-check").catch(function () { return null; })]).then(function (m) {
       var A = m[0], U = m[1], AC = m[2];
       var app = A.getApps().filter(function (a) { return a.name === "gk"; })[0] || A.initializeApp(CFG, "gk");
-      /* 11-28 App Check(reCAPTCHA v3). 사이트 키는 공개용. 실패해도 로그인은 계속(강제 전 모니터링 단계) */
-      if (AC && !app._gkAC) { try { AC.initializeAppCheck(app, { provider: new AC.ReCaptchaV3Provider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); app._gkAC = 1; } catch (e) {} }
+      /* 11-28 App Check(Fraud Defense = reCAPTCHA Enterprise). 사이트 키는 공개용. 실패해도 로그인은 계속(강제 전 모니터링 단계) */
+      if (AC && !app._gkAC) { try { AC.initializeAppCheck(app, { provider: new AC.ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); app._gkAC = 1; } catch (e) {} }
       var auth;
       try { auth = U.initializeAuth(app, { persistence: [U.indexedDBLocalPersistence, U.browserLocalPersistence], popupRedirectResolver: U.browserPopupRedirectResolver }); }
       catch (e) { auth = U.getAuth(app); }
