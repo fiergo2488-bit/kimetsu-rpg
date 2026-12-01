@@ -700,6 +700,16 @@ html.rp-embed .rp-fo{max-height:calc(100vh - var(--glH,0px))}
 .land .rp-start.dress .dr-row{grid-template-columns:repeat(auto-fill,minmax(max(52px,9.5cqmin),1fr))}
 .land .rp-start.dress .dr-bot .rp-go{padding:1.6cqmin;font-size:max(14px,3cqmin)}
 .rp-hint a{color:#ffd98a;text-decoration:underline}
+/* 12-01 운영자 한 줄 말하기: 아래 버튼 줄 바로 위, 가운데 */
+.rp-saybar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(2.4cqmin + 8px + 64px);z-index:44;width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:99px;background:rgba(24,16,22,.94);box-shadow:0 0 0 2px #ffd23f,0 6px 18px rgba(0,0,0,.5)}
+.rp-saybar i{font-style:normal;font-size:18px}
+.rp-saybar input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#fff6e0;font:700 16px var(--g-ui,sans-serif)}
+.rp-saybar input::placeholder{color:#a8988a}
+.rp-saybar button{flex:none;border:0;border-radius:99px;padding:7px 14px;background:#ffd23f;color:#3a2a20;font:900 14px var(--g-ui,sans-serif);cursor:pointer}
+.rp-saybar button.x{background:transparent;color:#cbbfae;padding:7px 8px}
+.rp-wrap.land .rp-saybar{bottom:calc(2.4cqmin + 8px + 56px)}
+.rp-wrap .rp-saybar{bottom:calc(var(--mmh,110px) + 64px)}
+.rp-wrap.land .rp-saybar{width:min(460px,44%)}
 </style>
 </head>
 <body>
@@ -733,6 +743,7 @@ html.rp-embed .rp-fo{max-height:calc(100vh - var(--glH,0px))}
         <button class="rp-btn main" id="bBag"><i class="ic ic-bag"></i>가방</button>
       </div>
       <button class="rp-btn" id="bQuest" aria-label="퀘스트" hidden><i class="ic qsc"></i>퀘스트<b class="qbd" hidden></b></button>
+      <div class="rp-saybar" id="sayBar" hidden><i>📢</i><input id="sayLine" maxlength="60" autocomplete="off" placeholder="운영자 말하기 (엔터로 보내기)"><button id="saySend">보내기</button><button class="x" id="sayX" aria-label="닫기">✕</button></div>
       <div class="rp-opbar" id="opBar" hidden><em>운영자</em><b></b><span></span></div>
       <div class="rp-emote rp-frame" id="emote" hidden></div>
       <div class="rp-talk" id="panel" hidden>
@@ -6258,7 +6269,7 @@ $("pBody").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(
   else if(k==="help")helpOpen();
   else if(k==="quest")questOpen();
   else if(k==="nmpanel")nmPanel();
-  else if(k==="saypanel")sayPanel();
+  else if(k==="saypanel"){closePanel(true);sayOpen()}
   else if(k==="invite")shareGo("invite");
   else if(k==="saysend"){const i=$("sayIn");if(i&&net.say(i.value)){closePanel(true);toast("보냈어요")}}
   else if(k==="nmset"){const i=$("nmIn2");if(i&&nmSet(i.value)){sfx("quest_done");closePanel(true);toast(`이제 「${S.nm}」(이)에요!`)}}
@@ -6271,7 +6282,7 @@ $("pBody").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(
   else if(k==="qnavr"){closePanel(true);navGo(S.r.on===2?findPlace("board"):huntGoal("순찰"))}
   else if(k==="gdagain")gdAgain();
   else if(k==="reset"){if(confirm("정말 처음부터 할까요? 지금 대원은 사라져요.")){try{localStorage.removeItem("gk-"+SKEY)}catch(e){}location.reload()}}});
-$("bSay").onclick=()=>{if(mode==="field"&&!panelOpen)sayPanel()};
+$("bSay").onclick=()=>{if(mode!=="field"||panelOpen)return;const b=$("sayBar");if(b&&!b.hidden)sayClose();else sayOpen()};
 $("bQuest").onclick=()=>{if(mode==="field"&&!panelOpen){sfx("ui_open",.8);questOpen()}};
 $("bBag").onclick=()=>{if(mode==="field"){sfx("ui_open",.8);if(!net.admin&&net.on)net.adminCheck();bag()}};
 $("bAct").onclick=()=>{if(mode!=="field"||panelOpen)return;const P=nearPlace();if(P){act=P;arrive(P)}};
@@ -6310,7 +6321,7 @@ $("emote").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(
 
 /* ===== 화면 상태 · 위 정보 · 알림 창 ===== */
 function uiMode(){const f=mode==="field",b=mode==="battle";$("wrap").classList.toggle("play",f||b);$("wrap").classList.toggle("inbat",b);if(!b){const r=$("bring");if(r){r.hidden=true;r.innerHTML=""}}
-  $("hud").hidden=$("place").hidden=!f||panelOpen;$("side").hidden=!f||panelOpen;$("bQuest").hidden=!f||panelOpen;{const bs=$("bSay");if(bs)bs.hidden=!f||panelOpen||!net.admin}$("qline").hidden=!$("qline").innerHTML;
+  $("hud").hidden=$("place").hidden=!f||panelOpen;$("side").hidden=!f||panelOpen;$("bQuest").hidden=!f||panelOpen;{const bs=$("bSay");if(bs)bs.hidden=!f||panelOpen||!net.admin;if(!f||panelOpen)try{sayClose()}catch(e){}}$("qline").hidden=!$("qline").innerHTML;
   $("blog").hidden=$("party").hidden=!b;if(!b){$("bmenu").hidden=true;$("bring").hidden=true;$("bring").innerHTML=""}if(!f)$("emote").hidden=true}
 let hudKey="";
 /* 처음부터 시작한 기록만 버튼을 잠근다(예전 기록·안내 건너뛰기 뒤에도 q.i 로 풀림) */
@@ -6707,6 +6718,16 @@ const net={admin:false,on:false,lastC:null,conn:false,asleep:false,uid:null,D:nu
 function opNotice(name,text){const el=$("opBar");if(!el)return;el.querySelector("b").textContent=name;el.querySelector("span").textContent=text;el.hidden=false;el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(opNotice.t);opNotice.t=setTimeout(()=>{el.hidden=true},7000);try{sfx("bell",.5)}catch(e){}}
 /* 운영자 말하기 창 */
 function sayPanel(){if(!net.admin){toast("운영자만 쓸 수 있어요");return}openPanel("help","운영자 말하기",`<p class="rp-note">지금 같은 곳에 있는 대원 모두에게 보여요(60자).</p><div class="nm-box"><textarea id="sayIn" maxlength="60" rows="2" placeholder="공지·인사를 적어요"></textarea></div><div class="rp-row"><button class="rp-pb hot" data-p="saysend">보내기</button><button class="rp-pb" data-p="close">닫기</button></div>`);setTimeout(()=>{const i=$("sayIn");i&&i.focus()},100)}
+
+/* 12-01 사용자 '말하기 위치가 불편': 창 대신 화면 아래 한 줄 입력. 버튼·엔터로 열고, 엔터로 보내면 칸은 남아 연속으로. 바깥 누르기·Esc 로 닫기 */
+function sayOpen(){if(!net.admin||mode!=="field"||panelOpen)return;const b=$("sayBar");b.hidden=false;const i=$("sayLine");setTimeout(()=>i.focus(),30)}
+function sayClose(){const b=$("sayBar");if(!b||b.hidden)return;b.hidden=true;try{$("sayLine").blur()}catch(e){}}
+function saySendNow(){const i=$("sayLine"),v=i.value.trim();if(!v)return;if(net.say(v)){i.value="";sfx("ui_click")}}
+$("saySend").onclick=e=>{e.stopPropagation();saySendNow();$("sayLine").focus()};
+$("sayX").onclick=e=>{e.stopPropagation();sayClose()};
+$("sayLine").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saySendNow()}else if(e.key==="Escape")sayClose()});
+addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||!net.admin||mode!=="field"||panelOpen||nOn)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;if(nearPlace())return;/* 사람·문 옆에선 엔터 = 말 걸기 그대로 */const b=$("sayBar");if(b&&b.hidden){e.preventDefault();sayOpen()}});
+document.addEventListener("pointerdown",e=>{const b=$("sayBar");if(b&&!b.hidden&&!e.target.closest("#sayBar,#bSay"))sayClose()},true);
 /* 캔버스는 글꼴을 스스로 불러오지 않는다: 제목용 Song Myung·본문용 Noto Serif KR을 미리 불러 두고, 다 오면 배경 그림을 다시 그린다 */
 try{Promise.all(["400 40px 'Song Myung'","700 20px 'Noto Serif KR'","600 20px 'Noto Serif KR'"].map(f=>document.fonts.load(f))).then(()=>{try{if(typeof paintBg==="function"&&MAPS[MAP])paintBg()}catch(e){}}).catch(()=>{})}catch(e){}
 /* ===== 시작 화면 ===== */
