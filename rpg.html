@@ -660,6 +660,33 @@ html:not(.rp-embed) body .page.narrow > .rp-sec{max-width:1040px!important}
 /* 12-01 대화 인물이 허리에서 끊겨 떠 보이던 것: 그림 칸을 내려 아랫부분이 대화창 뒤로 들어가게 + 인물 뒤 필드를 조금 더 어둡게 */
 .rp-wrap:not(.land) .rp-port{top:auto;bottom:calc(var(--boxH,30%) - 6%);height:60%}
 .rp-wrap:not(.land) .rp-talk:not(.list):not([style*="url"]){background:linear-gradient(180deg,rgba(10,8,8,.25),rgba(10,8,8,.7))!important}
+/* 12-01 시작 화면 맨 아래 구글 로그인 */
+.rp-glogin{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 2px}
+.rp-gbtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:10px 20px;background:#fff;color:#3c4043;font:800 max(15px,3.8cqmin) var(--g-ui,sans-serif);box-shadow:0 0 0 1.5px #dadce0,0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+.rp-gbtn i{font-style:normal;font:900 18px Arial,sans-serif;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rp-glogin small{font:700 max(12px,2.9cqmin) var(--g-ui,sans-serif);color:#7a5c8f;text-align:center}
+.rp-glogin .ok{font:800 max(14px,3.4cqmin) var(--g-ui,sans-serif);color:#2f8f5b}
+.rp-glogin .rp-go{width:100%;font-size:max(14px,3.6cqmin);padding:2.6cqmin}
+.rp-start .rp-glogin{margin-top:auto;padding:4px 0 0;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:8px;row-gap:2px}
+.rp-start:has(#gLogin):not(.dress){gap:1.4cqmin;padding-top:2.6cqmin;padding-bottom:2.6cqmin}
+.rp-start:has(#gLogin):not(.dress) h2{font-size:6.6cqmin}
+.rp-start:has(#gLogin):not(.dress) canvas{width:22cqmin!important;height:22cqmin!important}
+.rp-start:has(#gLogin) .rp-go{padding:2.6cqmin}
+.rp-start .rp-gbtn{padding:7px 16px}
+.rp-start .rp-glogin small{flex-basis:100%}
+.rp-start .rp-pick button{padding:1.4cqmin .4cqmin}
+/* 12-01 구글 로그인 띠: 게임 칸 밖(설명 밑) */
+.rp-glogin.glt{margin:0 auto 8px;max-width:min(560px,100%);flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;row-gap:2px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(201,162,74,.4)}
+.rp-glogin.glt small{color:var(--muted,#b8a9a0)}
+.rp-glogin.glt[hidden]{display:none!important}
+.rp-glogin.glt .rp-gbtn{padding:8px 18px;font-size:15px}
+html.rp-embed .rp-sec{flex-direction:column;gap:0}
+html.rp-embed .rp-glogin.glt{margin:2px auto 2px;padding:5px 10px;border-radius:12px;max-width:calc(100vw - 8px)}
+html.rp-embed .rp-glogin.glt .rp-gbtn{padding:5px 14px;font-size:14px}
+html.rp-embed .rp-glogin.glt small{font-size:12px}
+html.rp-embed .rp-fo>.rp-wrap:not(.land){width:min(calc(100vw - 6px),calc((100vh - 6px - var(--glH,0px)) * var(--par,.75)))}
+html.rp-embed .rp-fo>.rp-wrap.land{width:min(calc(100vw - 6px),calc((100vh - 6px - var(--glH,0px)) * 16 / 9))}
+html.rp-embed .rp-fo{max-height:calc(100vh - var(--glH,0px))}
 </style>
 </head>
 <body>
@@ -669,6 +696,7 @@ html:not(.rp-embed) body .page.narrow > .rp-sec{max-width:1040px!important}
       <h1>귀살대 수련기</h1>
       <p>등나무 꽃 마을의 신입 대원이 되어 보세요. 가고 싶은 곳을 누르면 걸어가요. 밤의 숲 보라 기운에 닿으면 혈귀와 싸워요.</p>
     </div>
+    <div class="rp-glogin glt" id="gLogin" hidden></div>
     <div class="rp-fo"><div class="rp-wrap" id="wrap" aria-label="귀살대 수련기 게임 화면">
       <canvas id="cv"></canvas>
       <div class="rp-mini rp-frame" id="hud" hidden>
@@ -6669,12 +6697,26 @@ function startScreen(){const sv=load(),el=$("start");el.hidden=false;mode="start
   if(sv){el.innerHTML=`<h2>귀살대 수련기</h2><p class="sub">등나무 꽃 마을에 어서 와요</p><canvas id="pv" width="300" height="300"></canvas>
     <p style="margin:0;text-align:center;font-weight:800;font-size:4cqmin">${RANKS[sv.rank]} · Lv${sv.lv} ${nmOf(sv)}</p><p class="sub" style="margin:0">${BR[sv.s].n}의 호흡 · 물리친 혈귀 ${sv.kills}</p>
     <button class="rp-go" id="cont">이어서 하기</button><button class="rp-go ghost" id="fresh">새 대원 만들기</button>`;
-    pvDraw(sv);$("cont").onclick=()=>begin(sv);$("fresh").onclick=()=>{if(confirm("지금 대원을 지우고 새로 만들까요?"))makeScreen()};return}
+    pvDraw(sv);$("cont").onclick=()=>begin(sv);$("fresh").onclick=()=>{if(confirm("지금 대원을 지우고 새로 만들까요?"))makeScreen()};gLoginBar();return}
   makeScreen();
   /* 로그인(파이어베이스)은 누를 때만: 게임을 안 하는 방문자는 SDK·익명 계정을 만들지 않는다 */
-  if(window.GKAuth&&cloud.on()){const el=$("start"),b=document.createElement("button");b.className="rp-go ghost rp-cloud";b.textContent="다른 기기 기록 불러오기 (구글 연결한 사람)";
-    b.onclick=()=>{if(!cloud.on()){b.textContent="시험 칸에서는 클라우드를 쓰지 않아요";return}b.disabled=true;b.textContent="구글 계정 확인 중…";/* 11-28: 새 기기에서는 구글로 먼저 로그인해야 그 계정 기록을 찾는다 */const RS={inapp:"앱 안 브라우저에서는 구글 로그인이 막혀요. 크롬·사파리로 열어 주세요",offline:"인터넷 연결을 확인해 주세요","popup-blocked":"팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요",cancelled:"로그인을 취소했어요"};const lg=GKAuth.user()&&GKAuth.user().google?Promise.resolve({ok:true}):GKAuth.linkGoogle();lg.then(r=>{if(!r||!r.ok){b.disabled=false;b.textContent=(RS[r&&r.reason]||"구글 로그인을 못 했어요")+" · 다시 누르기";throw 0}b.textContent="불러오는 중…";return GKAuth.ready()}).then(u=>u&&cloud.pull()).then(c=>{if(mode!=="start")return;if(!c){b.disabled=false;b.textContent="이 구글 계정에 저장된 기록이 없어요";return}
-      startCloud=c;b.disabled=false;b.textContent=`☁️ 이어 하기 (Lv${c.lv} ${nmOf(c)})`;b.onclick=()=>{putLocal(c);begin(c)}}).catch(e=>{if(e!==0){b.disabled=false;b.textContent="불러오지 못했어요 · 다시 누르기"}})};el.append(b)}}
+  gLoginBar()}
+/* 12-01 사용자 '구글 로그인은 처음 화면 아래에 그냥': 시작 화면 맨 아래 구글 로그인 줄(기록이 있든 없든).
+   로그인하면 이 구글 계정 기록을 찾아, 있으면 '이어 하기'를 띄우고 없으면 '시작하면 이 계정에 저장돼요' */
+/* 12-01 사용자: 구글 로그인은 게임 칸 밖, '귀살대 수련기' 설명 밑에. 블로그 iframe 안에서는 게임 칸 바로 위(블로그 글 설명 바로 밑).
+   시작 화면이면 그 계정 기록을 찾아 '이어 하기'를 띄우고, 게임 중이면 지금 기록을 그 계정에 연결(googleLink). 로그인되면 블로그 안에선 띠를 접는다 */
+function gLoginBar(){const bar=$("gLogin");if(!bar)return;if(!window.GKAuth||!cloud.on()){bar.hidden=true;glFit();return}
+  const done=msg=>{bar.hidden=false;bar.classList.add("on");bar.innerHTML=`<span class="ok">✅ 구글 로그인됨</span><small>${msg||"이 구글 계정에 기록이 저장돼요"}</small>`;if(EMBED)setTimeout(()=>{bar.hidden=true;glFit()},msg?6000:0);glFit()};
+  const u=GKAuth.user&&GKAuth.user();if(u&&u.google){done();return}
+  bar.hidden=false;bar.classList.remove("on");bar.innerHTML=`<button class="rp-gbtn" id="gBtn"><i>G</i><span>구글로 로그인</span></button><small>로그인하면 폰·PC 어디서든 이어서 해요</small>`;glFit();
+  $("gBtn").onclick=()=>{if(mode!=="start"){googleLink().then(()=>setTimeout(gLoginBar,800));return}const b=$("gBtn"),t=b.querySelector("span"),sm=bar.querySelector("small");b.disabled=true;t.textContent="구글 계정 확인 중…";
+    const RS={inapp:"앱 안 화면(카톡 등)에서는 구글이 막혀요. 크롬·사파리로 열어 주세요",offline:"인터넷 연결을 확인해 주세요","popup-blocked":"팝업이 막혔어요. 주소창 옆에서 팝업을 허용하고 다시 눌러 주세요",cancelled:"로그인을 취소했어요"};
+    const lg=GKAuth.user()&&GKAuth.user().google?Promise.resolve({ok:true}):GKAuth.linkGoogle();
+    lg.then(r=>{if(!r||!r.ok){b.disabled=false;t.textContent="구글로 로그인";sm.textContent=RS[r&&r.reason]||"구글 로그인을 못 했어요 · 다시 눌러 주세요";throw 0}return GKAuth.ready()}).then(u=>u&&cloud.pull()).then(c=>{const sv=load();
+      if(mode==="start"&&c&&(!sv||cloud.ahead(c,sv))){startCloud=c;bar.classList.add("on");bar.innerHTML=`<span class="ok">✅ 구글 로그인됨</span><button class="rp-gbtn" id="gCont">☁️ 이 계정 기록으로 이어 하기 (Lv${c.lv} ${nmOf(c)})</button>`;glFit();$("gCont").onclick=()=>{putLocal(c);begin(c);done()};return}
+      done(c?"이 기기 기록이 더 앞서 있어요. 시작하면 계정에 저장돼요":"시작하면 이 구글 계정에 기록이 저장돼요")}).catch(e=>{if(e!==0){b.disabled=false;t.textContent="구글로 로그인";sm.textContent="불러오지 못했어요 · 다시 눌러 주세요"}})}}
+/* 블로그 iframe 안: 띠 높이만큼 게임 칸을 줄인다 */
+function glFit(){if(!EMBED)return;const bar=$("gLogin"),h=bar&&!bar.hidden?bar.offsetHeight+4:0;document.documentElement.style.setProperty("--glH",h+"px");try{resize()}catch(e){}}
 function makeScreen(){const el=$("start");
   el.innerHTML=`<h2>귀살대 수련기</h2><canvas id="pv" width="300" height="300"></canvas>
   <div class="rp-nm"><b id="nmT"></b><button id="dice" aria-label="이름 다시 뽑기">다른 이름</button><button id="nmMy" aria-label="이름 직접 짓기">직접 짓기</button></div><div class="nm-box" id="nmBox" hidden><input id="nmIn" maxlength="8" autocomplete="off" placeholder="2~8글자 (진짜 이름·학교 X)"><small id="nmMsg">한글·영어·숫자 2~8글자</small></div>
@@ -6686,7 +6728,7 @@ function makeScreen(){const el=$("start");
   /* 12-01 이름 직접 짓기: 검사를 통과해야 이름이 바뀐다 */$("nmMy").onclick=()=>{const b=$("nmBox");b.hidden=!b.hidden;if(!b.hidden)$("nmIn").focus();sfx("ui_click")};
   $("nmIn").oninput=()=>{const v=$("nmIn").value,e=nmCheck(v);$("nmMsg").textContent=v?(e||"좋은 이름이에요!"):"한글·영어·숫자 2~8글자";$("nmMsg").className=v?(e?"bad":"ok"):"";pick.nm=v&&!e?v.trim():"";sync()};
   $("pkS").onclick=e=>{const b=e.target.closest("button");if(b){pick.s=+b.dataset.v;pick.lk=null;sync();sfx("ui_click")}};$("pkG").onclick=e=>{const b=e.target.closest("button");if(b){pick.g=+b.dataset.v;pick.lk=null;sync();sfx("ui_click")}};
-  /* 12-01: 바로 시작하지 않고 꾸미기 화면으로(폰이면 여기서 꽉 찬 화면) */$("mk").onclick=()=>{autoFull();sfx("ui_click");dressScreen()};sync()}
+  /* 12-01: 바로 시작하지 않고 꾸미기 화면으로(폰이면 여기서 꽉 찬 화면) */$("mk").onclick=()=>{autoFull();sfx("ui_click");dressScreen()};sync();gLoginBar()}
 let pvT=0;function pvDraw(o){const c=$("pv");if(!c)return;const x=c.getContext("2d");cancelAnimationFrame(pvT);
   const f=()=>{if(!c.isConnected)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,300,300);/* 캐릭터 높이 124×2.05≈254 → 머리 위 30px 여백(예전 2.3배는 머리가 캔버스 위로 39px 잘림) */x.fillStyle="rgba(255,255,255,.6)";ell(x,150,284,86,20);x.fill();chibi(x,150,286,meLook(o),{t:performance.now()/1000,face:1,sc:2.05,cos:o.cos,dye:o.dye});pvT=requestAnimationFrame(f)};f()}
 /* 12-01: 폰(손가락)으로 시작하면 바로 꽉 찬 화면. iframe 안에서 전체 화면이 막혀 있으면 그대로(새 탭 열지 않음) */
@@ -6723,7 +6765,7 @@ function setOrient(){const land=ORI==="land"||(ORI==="auto"&&innerWidth>innerHei
 /* 꽉 찬 가로 화면이면 양옆 검은 띠 없이 화면 비율대로(16:9 ~ 2.18:1, 지도 폭 1165를 넘지 않게) */
 /* 블로그 iframe(embed) 세로: 3:4에 묶지 않고 iframe 높이를 채운다(H를 960~1440으로 늘림) */
 function tallPort(){const wr=$("wrap");/* 12-01: 폰 세로 '크게'도 embed처럼 화면 높이를 채운다(3:4 아래위 검은 띠 없이) */const fp=wr.classList.contains("full")&&!LAND;if(!(document.documentElement.classList.contains("rp-embed")||fp)||LAND){if(!LAND&&H!==960){H=960;VH=H/Z;if(S&&mode==="field")camSnap()}if(!LAND)wr.style.removeProperty("--par");return}
-  const nh=Math.round(Math.min(1440,Math.max(960,720*(innerHeight-(fp?0:6))/Math.max(1,innerWidth-(fp?0:6))))/2)*2;wr.style.setProperty("--par",String(720/nh));if(nh!==H){H=nh;VH=H/Z;if(S&&mode==="field")camSnap()}}
+  const nh=Math.round(Math.min(1440,Math.max(960,720*(innerHeight-(fp?0:6)-(EMBED&&!fp?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--glH"))||0):0))/Math.max(1,innerWidth-(fp?0:6))))/2)*2;wr.style.setProperty("--par",String(720/nh));if(nh!==H){H=nh;VH=H/Z;if(S&&mode==="field")camSnap()}}
 function wideLand(){const wr=$("wrap");let nw=1280;if(LAND&&wr.classList.contains("full")){const r=Math.min(2.18,Math.max(16/9,innerWidth/Math.max(1,innerHeight)));nw=Math.round(720*r/2)*2;wr.style.setProperty("--ar",String(nw/720))}else wr.style.removeProperty("--ar");
   if(LAND&&nw!==W){W=nw;VW=W/Z;BT.x=W/2-390*1.15;if(S&&mode==="field")camSnap()}else if(LAND)BT.x=W/2-390*1.15}
 let FULL=null;  // null=자동(폰 가로면 꽉 차게), true/false=직접 고름
