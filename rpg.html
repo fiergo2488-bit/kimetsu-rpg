@@ -4495,10 +4495,10 @@ function clean(v){if(!v||typeof v!=="object"||Array.isArray(v))return null;const
   o.fl={};for(const k of Object.keys(obj(v.fl)).slice(0,60))if(/^[a-z0-9_]{1,12}$/.test(k)&&v.fl[k])o.fl[k]=1;
   o.nt=cnt(v.nt,k=>DB.npcs.some(n=>n.id===k),1e6);
   if(v.lk!=null&&v.lk!==-1)o.lk=N(v.lk,0,38,0);
-  if(typeof v.nm==="string"&&typeof nmOk==="function"&&nmOk(v.nm)){o.nm=v.nm;o.nmT=N(v.nmT,0,9e15,0)}
+  if(typeof v.nm==="string"&&typeof nmOk==="function"&&nmOk(v.nm)){o.nm=v.nm;o.nmT=N(v.nmT,0,9e15,0);o.nmC=N(v.nmC,0,1e6,0)}
   /* 12-01 도감·칭호·퀘스트 본 표시 */
   o.dx=cnt(v.dx,k=>FOES.some(f=>f.id===k),1e6);o.dxm=cnt(v.dxm,k=>FOES.some(f=>f.id===k),1);o.dxi=cnt(v.dxi,k=>!!IT[k],1);o.dxr=cnt(v.dxr,k=>/^[fi][0-9]{1,3}$/.test(k),1);
-  o.acd=cnt(v.acd,k=>/^a_[a-z0-9]{1,10}$/.test(k),1);o.qs={};for(const k of Object.keys(obj(v.qs)).slice(-120))if(/^q:[a-z0-9_.]{1,32}$/.test(k)&&v.qs[k])o.qs[k]=1;
+  o.acd=cnt(v.acd,k=>/^a_[a-z0-9]{1,10}$/.test(k),1);o.qs={};for(const k of Object.keys(obj(v.qs)).slice(-30))if(/^q:[a-z0-9_.]{1,32}$/.test(k)&&v.qs[k])o.qs[k]=1;
   const COS=new Set((DB.cos||[]).map(c=>c.id));o.cos={};for(const L of DB.cosSlots){const c=obj(v.cos)[L.id];if(COS.has(c))o.cos[L.id]=c}
   o.dye=cnt(v.dye,k=>COS.has(k),8);o.title=(DB.cosSets.find(z=>z.id===v.title)||(typeof ACH!=="undefined"&&ACH.find(z=>z.id===v.title))||{}).id||"";o.cosOwn=cnt(v.cosOwn,k=>COS.has(k),1);o.cosSave=[0,1,2].map(i=>{const x=obj((Array.isArray(v.cosSave)?v.cosSave:[])[i]),y={};for(const L of DB.cosSlots)if(COS.has(x[L.id]))y[L.id]=x[L.id];return y});
   return o}
@@ -4519,7 +4519,7 @@ const cloud={where:"",dirty:false,last:0,busy:false,pend:null,
   /* 쓰기는 최소 15초 간격(final=페이지를 떠날 때만 예외). 전투 중 받아 둔 기록이 있으면 덮어쓰지 않는다 */
   async push(force,final){if(!S||!this.uid()||this.later||this.ask)return;/* 고르기 전에는 클라우드를 덮어쓰지 않음 */const t=Date.now(),gap=force?15000:20000;if(t-this.last<gap&&!final){clearTimeout(this.pend);this.pend=setTimeout(()=>this.push(),gap-(t-this.last)+50);return}
     if(this.busy)return;save();const d=JSON.stringify(pack(S));
-    if(d.length>=29000){if(!this.bigWarn){this.bigWarn=1;toast("기록이 커서 클라우드에 못 올렸어요. 안 쓰는 장비를 팔아 주세요")}this.where="폰";hud(true);return}
+    if(d.length>=(window.GK_SAVE_MAX||7900)){if(!this.bigWarn){this.bigWarn=1;toast("기록이 커서 클라우드에 못 올렸어요. 안 쓰는 장비를 팔아 주세요")}this.where="폰";hud(true);return}
     this.busy=true;this.last=t;
     try{const db=await GKAuth.db();await db.set("rpgSaves/"+this.uid(),{v:1,p:this.prog(S),d,at:db.now()});this.dirty=false;this.where="클라우드";this.failN=0;hud(true)}
     catch(e){/* 규칙: 직전 저장 15초 안에는 거절(PERMISSION_DENIED) → 조용히 16초 뒤 다시 */const den=/permission/i.test(String(e&&(e.code||e.message)||e));
@@ -6112,7 +6112,7 @@ function bag(){const st=stats(),FS=FORMS[S.s];const T_=[["eq","장비"],["use","
   else if(bagTab==="cos")body=cosTab();
   else if(bagTab==="pet")body=`<p class="rp-note">동료는 2마리까지 함께 다녀요. (진화하면 이름이 바뀌고 조금 커져요)</p>`+DB.pets.map(P=>{const p=S.pets.find(x=>x.id===P.id),on=S.party.includes(P.id);return`<div class="rp-item"><div><b>${p?(p.lv>=P.evo?P.evoN:P.n)+" Lv"+p.lv:"??? "+P.n}</b><small>${P.sk.n} · ${P.d} · 최대 Lv${P.max} · Lv${P.evo} 진화</small></div>${p?`<button class="rp-pb ${on?"hot":""}" data-p="party:${P.id}">${on?"함께":"쉬기"}</button>`:""}</div>`}).join("");
   else body=`<p class="rp-note">상성: 물 → 화염 → 짐승 → 번개 → 물 (화살표 쪽에 1.5배). 숲의 기운 색이 첫 혈귀 속성이에요. 익힌 형: ${FS.filter((F,i)=>learned(i)).map((F,i)=>F.n).join(", ")||"없음"}</p>
-    <div class="rp-item"><div><b>✏️ 이름 바꾸기</b><small>다른 대원에게 보이는 이름 · 하루에 한 번</small></div><button class="rp-pb" data-p="nmpanel">바꾸기</button></div>
+    <div class="rp-item"><div><b>✏️ 이름 바꾸기</b><small>다른 대원에게 보이는 이름</small></div><button class="rp-pb" data-p="nmpanel">바꾸기</button></div>
     <div class="rp-item"><div><b>💌 친구 초대하기</b><small>카톡으로 게임 링크 보내기</small></div><button class="rp-pb hot" data-p="invite">보내기</button></div>
     <div class="rp-item"><div><b>❓ 도움말</b><small>조작법 · 버튼 뜻 · 지금 할 일</small></div><button class="rp-pb hot" data-p="help">보기</button></div>
     <div class="rp-item"><div><b>👘 코디</b><small>겉모습만 바꾸는 옷·소품 — 가방 → 코디 탭</small></div></div>
@@ -6217,7 +6217,7 @@ $("pBody").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(
   else if(k==="invite")shareGo("invite");
   else if(k==="saysend"){const i=$("sayIn");if(i&&net.say(i.value)){closePanel(true);toast("보냈어요")}}
   else if(k==="nmset"){const i=$("nmIn2");if(i&&nmSet(i.value)){sfx("quest_done");closePanel(true);toast(`이제 「${S.nm}」(이)에요!`)}}
-  else if(k==="nmclear"){if(S.nm&&nmWait()){toast("하루에 한 번만 바꿀 수 있어요");return}delete S.nm;S.nmT=Date.now();save();cloud.mark(true);try{net.lastC=null;net.write()}catch(e){}hud(true);closePanel(true);toast(`단어 이름 「${nameOf(S.a,S.b)}」(으)로 돌아왔어요`)}
+  else if(k==="nmclear"){if(S.nm&&nmWait()){toast(`${Math.ceil(nmWait()/60e3)}분 뒤에 다시 바꿀 수 있어요`);return}delete S.nm;S.nmT=Date.now();save();cloud.mark(true);try{net.lastC=null;net.write()}catch(e){}hud(true);closePanel(true);toast(`단어 이름 「${nameOf(S.a,S.b)}」(으)로 돌아왔어요`)}
   else if(k==="dxget")dexGet(a);
   else if(k==="atitle"){S.title=S.title===a?"":(titleTxt(a)?a:"");save();net.write();cloud.mark();sfx("ui_click");qRefresh()}
   else if(k==="qtab"){qTab=+a;qRefresh()}
@@ -6447,7 +6447,7 @@ function questHtml(){const dc=dexClaimN(),tabs=`<div class="rp-tabs rp-qtabs">${
 /* 본 것 표시: 받을 수 있는 부탁·이번 이야기 단계·보고할 것 */
 function qKeys(){const k=[];if(cur())k.push("q:st"+S.q.i);for(const q of qOpenSide())k.push("q:o"+q.id+"."+(sqOf(q.id).cnt||0));for(const q of sqActive())if(sqReady(q))k.push("q:r"+q.id+"."+(sqOf(q.id).cnt||0));if(S.r.on===2)k.push("q:rp"+S.r.cnt);if(S.q.st===2)k.push("q:k"+S.q.i);return k}
 function qNew(){if(!S)return 0;S.qs=S.qs||{};return qKeys().filter(k=>!S.qs[k]).length+dexClaimN()}
-function questOpen(){if(!S||mode!=="field")return;S.qs=S.qs||{};const ks=qKeys();openPanel("quest","퀘스트",questHtml()+`<div class="rp-row"><button class="rp-pb" data-p="close">닫기</button></div>`);for(const k of ks)S.qs[k]=1;save();qbDraw()}
+function questOpen(){if(!S||mode!=="field")return;S.qs=S.qs||{};const ks=qKeys();openPanel("quest","퀘스트",questHtml()+`<div class="rp-row"><button class="rp-pb" data-p="close">닫기</button></div>`);/* 12-01: 지난 표시는 버린다(클라우드 기록 8천 자 한도) */const keep={};for(const k of Object.keys(S.qs))if(qKeys().includes(k))keep[k]=1;for(const k of ks)keep[k]=1;S.qs=keep;save();qbDraw()}
 function qRefresh(){if(panelOpen&&placeNow==="quest"){$("pBody").innerHTML=questHtml()+`<div class="rp-row"><button class="rp-pb" data-p="close">닫기</button></div>`}}
 /* 📜 버튼: 숫자 + 반짝 */
 function qbDraw(){const b=$("bQuest");if(!b||!S)return;const n=qNew();const bd=b.querySelector(".qbd");if(bd){bd.textContent=n>9?"9+":n;bd.hidden=!n}b.classList.toggle("rp-glow",n>0)}
@@ -6571,15 +6571,16 @@ function nmCheck(s){s=String(s||"").trim();if(!s)return"이름을 적어 주세�
 const nmOk=s=>typeof s==="string"&&!nmCheck(s);
 /* 보이는 이름: 직접 지은 이름(검사 통과)이 있으면 그것, 없으면 단어 조합 */
 function nmOf(o){return o&&nmOk(o.nm)?o.nm:nameOf(o.a,o.b)}
-const NM_GAP=24*3600e3;
-const nmWait=()=>{if(!S||!S.nm||!S.nmT)return 0;return Math.max(0,S.nmT+NM_GAP-Date.now())};
+/* 12-01 사용자 '안 바뀐다': 하루 한 번은 너무 빡빡 → 처음 3번은 바로, 그다음은 10분에 한 번 */
+const NM_GAP=10*60e3;
+const nmWait=()=>{if(!S||!S.nm||!S.nmT||(S.nmC||0)<3)return 0;return Math.max(0,S.nmT+NM_GAP-Date.now())};
 /* 가방 → 더보기 → 이름 바꾸기 */
-function nmPanel(msg){const w=nmWait(),h=Math.ceil(w/3600e3);
+function nmPanel(msg){const w=nmWait(),h=Math.ceil(w/60e3);
   openPanel("help","이름 바꾸기",`<p class="rp-note">다른 대원에게 보이는 이름이에요. <b>진짜 이름·학교·전화번호는 쓰지 마세요.</b></p>
-  <div class="nm-box"><input id="nmIn2" maxlength="8" autocomplete="off" placeholder="2~8글자" value="${S.nm&&nmOk(S.nm)?S.nm:""}"><small id="nmMsg">${msg||(w?`${h}시간 뒤에 다시 바꿀 수 있어요`:"한글·영어·숫자 2~8글자")}</small></div>
+  <div class="nm-box"><input id="nmIn2" maxlength="8" autocomplete="off" placeholder="2~8글자" value="${S.nm&&nmOk(S.nm)?S.nm:""}"><small id="nmMsg">${msg||(w?`${h}분 뒤에 다시 바꿀 수 있어요`:"한글·영어·숫자 2~8글자")}</small></div>
   <div class="rp-row"><button class="rp-pb hot" data-p="nmset" ${w?"disabled":""}>이 이름으로</button><button class="rp-pb" data-p="nmclear">단어 이름으로 돌아가기</button></div><div class="rp-row"><button class="rp-pb" data-p="close">닫기</button></div>`);
   const i=$("nmIn2");if(i)i.oninput=()=>{const e=nmCheck(i.value);$("nmMsg").textContent=e||"좋은 이름이에요!";$("nmMsg").className=e?"bad":"ok"}}
-function nmSet(v,first){const e=nmCheck(v);if(e){toast(e);return false}if(!first&&nmWait()){toast("하루에 한 번만 바꿀 수 있어요");return false}S.nm=v.trim();S.nmT=Date.now();save();cloud.mark(true);try{net.lastC=null;net.write()}catch(e){}hud(true);return true}
+function nmSet(v,first){const e=nmCheck(v);if(e){toast(e);return false}if(!first&&nmWait()){toast(`${Math.ceil(nmWait()/60e3)}분 뒤에 다시 바꿀 수 있어요`);return false}S.nm=v.trim();S.nmT=Date.now();S.nmC=(S.nmC||0)+1;save();cloud.mark(true);try{net.lastC=null;net.write()}catch(e){}hud(true);return true}
 /* ===== 카톡으로 자랑하기 · 친구 초대 (12-01, 사용자 요청) =====
    게임은 github.io iframe 안이라 카카오 SDK를 직접 못 부른다 → 블로그 글(play.lolbba.kr)에 메시지만 보낸다:
      window.parent.postMessage({gkShare:{title, desc, img, url}}, "https://play.lolbba.kr")
