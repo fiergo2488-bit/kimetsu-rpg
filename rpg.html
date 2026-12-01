@@ -6769,7 +6769,7 @@ function tallPort(){const wr=$("wrap");/* 12-01: 폰 세로 '크게'도 embed처
 function wideLand(){const wr=$("wrap");let nw=1280;if(LAND&&wr.classList.contains("full")){const r=Math.min(2.18,Math.max(16/9,innerWidth/Math.max(1,innerHeight)));nw=Math.round(720*r/2)*2;wr.style.setProperty("--ar",String(nw/720))}else wr.style.removeProperty("--ar");
   if(LAND&&nw!==W){W=nw;VW=W/Z;BT.x=W/2-390*1.15;if(S&&mode==="field")camSnap()}else if(LAND)BT.x=W/2-390*1.15}
 let FULL=null;  // null=자동(폰 가로면 꽉 차게), true/false=직접 고름
-function setFull(){const on=FULL===null?(LAND&&innerHeight<=520):FULL;$("wrap").classList.toggle("full",on);document.documentElement.classList.toggle("rp-full-on",on);$("bFull").innerHTML=on?'<i class="ic ic-close"></i>나가기':'<i class="ic ic-full"></i>크게'}
+function setFull(){/* 12-01: 블로그 iframe 안에서는 자동으로 꽉 채우지 않는다(위의 구글 로그인 줄을 덮음). '크게'를 누르면 그때만 */const on=FULL===null?(LAND&&innerHeight<=520&&!document.documentElement.classList.contains("rp-embed")):FULL;$("wrap").classList.toggle("full",on);document.documentElement.classList.toggle("rp-full-on",on);$("bFull").innerHTML=on?'<i class="ic ic-close"></i>나가기':'<i class="ic ic-full"></i>크게'}
 /* 꽉 찬 화면일 때 게임 밖 검은 테두리: 아래 블로그 머리·링크가 눌리지 않게 막는 판 */
 const rpBack=document.createElement("div");rpBack.id="rpBack";/* .page 가 전체 화면 때 z-index 2147483000(쌓임 맥락)이 되므로 검은 뒤판은 그보다 아래에 둔다(위에 두면 게임을 덮어 가로 화면이 새까매짐) */rpBack.style.cssText="position:fixed;inset:0;background:#000;z-index:2147482999;display:none;touch-action:none;overscroll-behavior:none";document.body.append(rpBack);
 ["touchmove","wheel"].forEach(ev=>rpBack.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
