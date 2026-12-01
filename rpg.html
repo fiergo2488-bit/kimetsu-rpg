@@ -687,6 +687,18 @@ html.rp-embed .rp-glogin.glt small{font-size:12px}
 html.rp-embed .rp-fo>.rp-wrap:not(.land){width:min(calc(100vw - 6px),calc((100vh - 6px - var(--glH,0px)) * var(--par,.75)))}
 html.rp-embed .rp-fo>.rp-wrap.land{width:min(calc(100vw - 6px),calc((100vh - 6px - var(--glH,0px)) * 16 / 9))}
 html.rp-embed .rp-fo{max-height:calc(100vh - var(--glH,0px))}
+.rp-glogin .uid{flex-basis:100%;font-size:12px!important;word-break:break-all}.rp-glogin .uid b{color:#ffd98a;font-weight:800}
+.rp-uidc{border:0;border-radius:99px;padding:2px 8px;margin-left:4px;background:#fff;color:#3c4043;font:800 11px var(--g-ui,sans-serif)}
+/* 12-01 캐릭터 고르기: 가로 화면에서도 위(미리보기)·가운데(목록, 스크롤)·아래(버튼 고정) */
+.rp-start.dress{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-content:stretch!important;justify-content:flex-start!important;overflow:hidden!important}
+.rp-start.dress>*{flex:0 0 auto!important}
+.rp-start.dress>.dr-body{flex:1 1 auto!important;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.rp-start.dress .dr-bot .rp-go{flex:1 1 auto!important}
+.land .rp-start.dress{padding:2cqmin 3cqmin 2cqmin;gap:1cqmin}
+.land .rp-start.dress .dr-top canvas{width:18cqmin!important;height:18cqmin!important}
+.land .rp-start.dress .dr-tip{margin:0;font-size:13px}
+.land .rp-start.dress .dr-row{grid-template-columns:repeat(auto-fill,minmax(max(52px,9.5cqmin),1fr))}
+.land .rp-start.dress .dr-bot .rp-go{padding:1.6cqmin;font-size:max(14px,3cqmin)}
 </style>
 </head>
 <body>
@@ -4578,11 +4590,11 @@ const cloud={where:"",dirty:false,last:0,busy:false,pend:null,
 setInterval(()=>{if(cloud.dirty&&Date.now()-cloud.last>300000)cloud.push(true)},30000);
 async function googleLink(){if(!window.GKAuth)return;closePanel(true);net.sleep();const r=await GKAuth.linkGoogle();net.wake();
   if(r.ok&&r.switched){await cloud.afterSwitch()}
-  else if(r.ok){cloud.push(true);notice("구글 연결","✅","구글 연결됨!<br>다른 폰에서도 이어서 할 수 있어요.")}
+  else if(r.ok){cloud.push(true);const id=(GKAuth.user()||{}).uid||"";notice("구글 연결","✅",`구글 연결됨!<br>다른 폰에서도 이어서 할 수 있어요.${id?`<br><small>내 번호: ${id}</small>`:""}`)}
   else if(r.reason==="inapp"){bag()}
   else if(r.reason==="cancelled"){toast("연결을 그만뒀어요")}
   else if(r.reason==="popup-blocked"){toast("팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요")}
-  else toast("지금은 연결할 수 없어요. 잠시 뒤 다시 해 주세요")}
+  else toast(`지금은 연결할 수 없어요 (${r.reason||"알 수 없음"}). 잠시 뒤 다시 해 주세요`)}
 const gearOf=uid=>S.gear.find(g=>g.uid===uid);
 const swordLv=()=>{const g=gearOf(S.eq.sword);return g?g.lv||0:0};
 function stats(){const lv=S.lv,s=S.s,rk=S.rank;const o={mhp:60+lv*14+rk*20,mmp:20+lv*4+rk*5,atk:10+lv*3+(s===2?3:0)+rk*3,def:4+lv*2+(s===0?3:0)+rk*2,spd:10+lv*.5+(s===1?3:0),crit:.1+(s===3?.1:0)};
@@ -6099,7 +6111,7 @@ function getPet(id){if(S.pets.some(p=>p.id===id))return false;S.pets.push({id,lv
 function reward(rw){S.exp+=rw.exp;S.ryo+=rw.ryo;S.tp+=rw.tp;if(rw.herb)S.it.herb=(S.it.herb||0)+rw.herb;const lu=lvCheck();sfx("quest_done");if(lu)setTimeout(()=>sfx("level_up"),900);return[rw.exp&&`경험 +${rw.exp}`,rw.ryo&&`냥 +${rw.ryo}`,rw.tp&&`수련 점수 +${rw.tp}`,rw.herb&&`약초 +${rw.herb}`].filter(Boolean).join(", ")+(lu?"<br>"+lu:"")}
 function authRow(){const u=window.GKAuth&&GKAuth.user();
   if(!window.GKAuth)return"";
-  if(u&&u.google)return`<div class="rp-item"><div><b>✅ 구글 연결됨</b><small>다른 폰에서도 같은 구글로 들어오면 이어서 할 수 있어요.</small></div></div>`;
+  if(u&&u.google)return`<div class="rp-item"><div><b>✅ 구글 연결됨</b><small>다른 폰에서도 같은 구글로 들어오면 이어서 할 수 있어요.</small><small>내 번호: ${u.uid}</small></div></div>`;
   if(GKAuth.inApp())return`<div class="rp-item"><div><b>구글로 기록 지키기</b><small>카카오톡·인스타 같은 앱 안 화면에서는 구글이 로그인을 막아요. 오른쪽 위 메뉴에서 '크롬/사파리로 열기'를 누르거나 주소를 복사해 열어 주세요.</small></div><button class="rp-pb" data-p="copyurl">주소 복사</button></div>`;
   return`<div class="rp-item"><div><b>구글로 기록 지키기</b><small>폰을 바꾸거나 기록이 지워져도 이어서 할 수 있어요. 이름·이메일은 저장하지 않아요.</small></div><button class="rp-pb hot" data-p="google" ${u?"":"disabled"}>연결</button></div>`}
 let bagTab="eq";
@@ -6705,16 +6717,20 @@ function startScreen(){const sv=load(),el=$("start");el.hidden=false;mode="start
    로그인하면 이 구글 계정 기록을 찾아, 있으면 '이어 하기'를 띄우고 없으면 '시작하면 이 계정에 저장돼요' */
 /* 12-01 사용자: 구글 로그인은 게임 칸 밖, '귀살대 수련기' 설명 밑에. 블로그 iframe 안에서는 게임 칸 바로 위(블로그 글 설명 바로 밑).
    시작 화면이면 그 계정 기록을 찾아 '이어 하기'를 띄우고, 게임 중이면 지금 기록을 그 계정에 연결(googleLink). 로그인되면 블로그 안에선 띠를 접는다 */
+let glShown=0;
 function gLoginBar(){const bar=$("gLogin");if(!bar)return;if(!window.GKAuth||!cloud.on()){bar.hidden=true;glFit();return}
-  const done=msg=>{bar.hidden=false;bar.classList.add("on");bar.innerHTML=`<span class="ok">✅ 구글 로그인됨</span><small>${msg||"이 구글 계정에 기록이 저장돼요"}</small>`;if(EMBED)setTimeout(()=>{bar.hidden=true;glFit()},msg?6000:0);glFit()};
+  const uidOf=()=>{try{const u=GKAuth.user();return u&&u.uid||""}catch(e){return""}};
+  /* 12-01: 로그인 성공·내 번호(uid)를 보여 준다(운영자 등록·문의용). 블로그 안에서는 15초 뒤 접는다 */
+  const done=msg=>{bar.hidden=false;bar.classList.add("on");const id=uidOf();bar.innerHTML=`<span class="ok">✅ 구글 로그인됨</span><small>${msg||"이 구글 계정에 기록이 저장돼요"}</small>${id?`<small class="uid">내 번호: <b>${id}</b> <button class="rp-uidc" id="uidCp">복사</button></small>`:""}`;
+    const c=$("uidCp");if(c)c.onclick=()=>{try{navigator.clipboard.writeText(id).then(()=>toast("내 번호를 복사했어요"),()=>toast(id))}catch(e){toast(id)}};if(EMBED&&!glShown){glShown=1;setTimeout(()=>{bar.hidden=true;glFit()},15000)}else if(EMBED&&!msg){bar.hidden=true}glFit()};
   const u=GKAuth.user&&GKAuth.user();if(u&&u.google){done();return}
   bar.hidden=false;bar.classList.remove("on");bar.innerHTML=`<button class="rp-gbtn" id="gBtn"><i>G</i><span>구글로 로그인</span></button><small>로그인하면 폰·PC 어디서든 이어서 해요</small>`;glFit();
-  $("gBtn").onclick=()=>{if(mode!=="start"){googleLink().then(()=>setTimeout(gLoginBar,800));return}const b=$("gBtn"),t=b.querySelector("span"),sm=bar.querySelector("small");b.disabled=true;t.textContent="구글 계정 확인 중…";
+  $("gBtn").onclick=()=>{if(mode!=="start"){glShown=0;googleLink().then(()=>setTimeout(gLoginBar,800));return}const b=$("gBtn"),t=b.querySelector("span"),sm=bar.querySelector("small");b.disabled=true;t.textContent="구글 계정 확인 중…";
     const RS={inapp:"앱 안 화면(카톡 등)에서는 구글이 막혀요. 크롬·사파리로 열어 주세요",offline:"인터넷 연결을 확인해 주세요","popup-blocked":"팝업이 막혔어요. 주소창 옆에서 팝업을 허용하고 다시 눌러 주세요",cancelled:"로그인을 취소했어요"};
     const lg=GKAuth.user()&&GKAuth.user().google?Promise.resolve({ok:true}):GKAuth.linkGoogle();
-    lg.then(r=>{if(!r||!r.ok){b.disabled=false;t.textContent="구글로 로그인";sm.textContent=RS[r&&r.reason]||"구글 로그인을 못 했어요 · 다시 눌러 주세요";throw 0}return GKAuth.ready()}).then(u=>u&&cloud.pull()).then(c=>{const sv=load();
+    lg.then(r=>{if(!r||!r.ok){b.disabled=false;t.textContent="구글로 로그인";sm.textContent=RS[r&&r.reason]||`구글 로그인을 못 했어요 (${(r&&r.reason)||"알 수 없음"}) · 다시 눌러 주세요`;throw 0}return GKAuth.ready()}).then(u=>u&&cloud.pull()).then(c=>{const sv=load();
       if(mode==="start"&&c&&(!sv||cloud.ahead(c,sv))){startCloud=c;bar.classList.add("on");bar.innerHTML=`<span class="ok">✅ 구글 로그인됨</span><button class="rp-gbtn" id="gCont">☁️ 이 계정 기록으로 이어 하기 (Lv${c.lv} ${nmOf(c)})</button>`;glFit();$("gCont").onclick=()=>{putLocal(c);begin(c);done()};return}
-      done(c?"이 기기 기록이 더 앞서 있어요. 시작하면 계정에 저장돼요":"시작하면 이 구글 계정에 기록이 저장돼요")}).catch(e=>{if(e!==0){b.disabled=false;t.textContent="구글로 로그인";sm.textContent="불러오지 못했어요 · 다시 눌러 주세요"}})}}
+      done(c?"이 기기 기록이 더 앞서 있어요. 시작하면 계정에 저장돼요":"시작하면 이 구글 계정에 기록이 저장돼요")}).catch(e=>{if(e!==0){b.disabled=false;t.textContent="구글로 로그인";sm.textContent="로그인은 됐는데 기록을 불러오지 못했어요 · 다시 눌러 주세요";if(GKAuth.user()&&GKAuth.user().google)done("로그인은 됐어요. 기록 불러오기만 실패했어요")}})}}
 /* 블로그 iframe 안: 띠 높이만큼 게임 칸을 줄인다 */
 function glFit(){if(!EMBED)return;const bar=$("gLogin"),h=bar&&!bar.hidden?bar.offsetHeight+4:0;document.documentElement.style.setProperty("--glH",h+"px");try{resize()}catch(e){}}
 function makeScreen(){const el=$("start");
