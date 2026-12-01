@@ -6111,7 +6111,7 @@ function getPet(id){if(S.pets.some(p=>p.id===id))return false;S.pets.push({id,lv
 function reward(rw){S.exp+=rw.exp;S.ryo+=rw.ryo;S.tp+=rw.tp;if(rw.herb)S.it.herb=(S.it.herb||0)+rw.herb;const lu=lvCheck();sfx("quest_done");if(lu)setTimeout(()=>sfx("level_up"),900);return[rw.exp&&`경험 +${rw.exp}`,rw.ryo&&`냥 +${rw.ryo}`,rw.tp&&`수련 점수 +${rw.tp}`,rw.herb&&`약초 +${rw.herb}`].filter(Boolean).join(", ")+(lu?"<br>"+lu:"")}
 function authRow(){const u=window.GKAuth&&GKAuth.user();
   if(!window.GKAuth)return"";
-  if(u&&u.google)return`<div class="rp-item"><div><b>✅ 구글 연결됨</b><small>다른 폰에서도 같은 구글로 들어오면 이어서 할 수 있어요.</small><small>내 번호: ${u.uid}</small></div></div>`;
+  if(u&&u.google)return`<div class="rp-item"><div><b>✅ 구글 연결됨</b><small>다른 폰에서도 같은 구글로 들어오면 이어서 할 수 있어요.</small><small>내 번호: ${u.uid}</small><small>운영자 확인: ${net.adminSt}</small></div></div>`;
   if(GKAuth.inApp())return`<div class="rp-item"><div><b>구글로 기록 지키기</b><small>카카오톡·인스타 같은 앱 안 화면에서는 구글이 로그인을 막아요. 오른쪽 위 메뉴에서 '크롬/사파리로 열기'를 누르거나 주소를 복사해 열어 주세요.</small></div><button class="rp-pb" data-p="copyurl">주소 복사</button></div>`;
   return`<div class="rp-item"><div><b>구글로 기록 지키기</b><small>폰을 바꾸거나 기록이 지워져도 이어서 할 수 있어요. 이름·이메일은 저장하지 않아요.</small></div><button class="rp-pb hot" data-p="google" ${u?"":"disabled"}>연결</button></div>`}
 let bagTab="eq";
@@ -6270,7 +6270,7 @@ $("pBody").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(
   else if(k==="reset"){if(confirm("정말 처음부터 할까요? 지금 대원은 사라져요.")){try{localStorage.removeItem("gk-"+SKEY)}catch(e){}location.reload()}}});
 $("bSay").onclick=()=>{if(mode==="field"&&!panelOpen)sayPanel()};
 $("bQuest").onclick=()=>{if(mode==="field"&&!panelOpen){sfx("ui_open",.8);questOpen()}};
-$("bBag").onclick=()=>{if(mode==="field"){sfx("ui_open",.8);bag()}};
+$("bBag").onclick=()=>{if(mode==="field"){sfx("ui_open",.8);if(!net.admin&&net.on)net.adminCheck();bag()}};
 $("bAct").onclick=()=>{if(mode!=="field"||panelOpen)return;const P=nearPlace();if(P){act=P;arrive(P)}};
 function actBtn(){const b=$("bAct");if(!b)return;const P=mode==="field"&&!panelOpen&&!nOn?nearPlace():null;b.hidden=!P;{const g=P&&goal();b.classList.toggle("rp-glow",!!(g&&g.P&&g.P.id===P.id))}if(P){const t=(P.npc?"talk":"door")+"|"+P.n;if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=(P.npc?'<i class="ic ic-talk"></i>'+P.n+jo(P.n,"과","와")+" 이야기":'<i class="ic ic-door">🚪</i>'+P.n)}}}
 $("pBody").addEventListener("change",e=>{if(e.target.id!=="impF"||!e.target.files[0])return;const r=new FileReader();r.onload=()=>importTxt(String(r.result));r.readAsText(e.target.files[0])});
@@ -6665,7 +6665,10 @@ const net={admin:false,on:false,lastC:null,conn:false,asleep:false,uid:null,D:nu
     this.uid=u.uid;this.D=D;this.db=D.getDatabase(app);D.onValue(D.ref(this.db,".info/serverTimeOffset"),s=>{this.off=s.val()||0});D.onValue(D.ref(this.db,".info/connected"),s=>{this.conn=!!s.val();hud(true)});
     GKAuth.onChange(v=>{if(v&&v.uid!==this.uid){this.admin=false;setTimeout(()=>this.adminCheck(),500);if(this.ref){try{D.remove(this.ref).catch(()=>{})}catch(e){}}this.uid=v.uid;this.ref=null;if(!this.asleep&&S&&mode!=="start")this.join(MAP)}});
     this.on=true;this.adminCheck();if(S&&mode!=="start"){this.join(MAP);cloud.sync()}hud(true)}catch(e){this.on=false}},
-  adminCheck(){try{this.D.get(this.D.ref(this.db,`cfg/admins/${this.uid}`)).then(s=>{this.admin=s.val()===true;this.lastC=null;if(this.ref)this.write();hud(true);try{uiMode()}catch(e){}}).catch(()=>{this.admin=false})}catch(e){}},
+  adminSt:"확인 전",
+  /* 운영자 확인: 결과를 adminSt 에 남겨 가방→더보기에서 보이게(문제 찾기용) */
+  adminCheck(){if(!this.on||!this.D){this.adminSt="온라인 연결 전";return}const uid=(GKAuth.user()||{}).uid||this.uid;this.adminSt="확인 중";
+    try{this.D.get(this.D.ref(this.db,`cfg/admins/${uid}`)).then(s=>{const v=s.val();this.admin=v===true;this.adminSt=this.admin?"운영자":`아님(값 ${JSON.stringify(v)})`;this.lastC=null;if(this.ref)this.write();hud(true);try{uiMode()}catch(e){}}).catch(e=>{this.admin=false;this.adminSt="오류 "+((e&&(e.code||e.message))||e)})}catch(e){this.adminSt="오류 "+(e&&e.message)}},
   /* 운영자만: 지금 방에 말 보내기(60자). 받는 쪽은 7초 말풍선 + 위쪽 알림 */
   say(text){if(!this.admin||!this.ref||!this.on)return false;const s=String(text||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,60);if(!s)return false;
     this.D.update(this.ref,{say:s,sayT:this.D.serverTimestamp(),t:this.D.serverTimestamp(),op:true}).catch(()=>toast("말을 못 보냈어요(운영자 권한·규칙 확인)"));me.say=s;me.sayB=T+7;this.lastW=performance.now();return true},
