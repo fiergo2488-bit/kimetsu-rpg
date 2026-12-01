@@ -5261,7 +5261,7 @@ function goal(ovr){if(!S)return null;const s=cur(),q=S.q;let g=ovr||null;const p
     g=P&&{map:MAP,x:P.spot[0],y:P.spot[1],P,n:P.n}}
   return g}
 /* ovr: 퀘스트 창에서 고른 곳(findPlace 결과)으로 길 안내 */
-function navGo(ovr){if(!ovr&&gdNav())return;const g=goal(ovr&&ovr.map?ovr:null);if(!g){toast("지금은 정해진 목적지가 없어요");return}setTarget(g.x,g.y);act=g.P||null;sfx("ui_click");/* 대화창이 열려 있으면 길 안내 알림은 띄우지 않는다 */if(!panelOpen)toast(`🧭 ${g.n}${joRo(g.n)} 가요`)}
+function navGo(ovr){if(!ovr&&gdNav())return;const g=goal(ovr&&ovr.map?ovr:null);if(!ovr&&stepIs("jar")&&MAP==="village")setTimeout(()=>toast("반짝이는 항아리 줄에서 오른쪽부터 세 번째를 눌러 밀어요!"),1800);if(!g){toast("지금은 정해진 목적지가 없어요");return}setTarget(g.x,g.y);act=g.P||null;sfx("ui_click");/* 대화창이 열려 있으면 길 안내 알림은 띄우지 않는다 */if(!panelOpen)toast(`🧭 ${g.n}${joRo(g.n)} 가요`)}
 /* 미니맵(왼쪽 아래)·화면 밖 목적지 화살표 */
 function miniRect(){const m=MAPS[MAP],w=LAND?150:128,h=w*m.h/m.w;return[12,H-12-h,w,h]}
 function drawNav(){const c=ctx,g=goal();
@@ -5388,7 +5388,7 @@ function nightOver(c){c.save();c.fillStyle="rgba(12,18,60,.42)";c.fillRect(cam.x
   c.restore()}
 /* 맵 위 물건 누르기: 항아리(지하 입구 퍼즐)·지하 벽 화로 */
 function objTap(wx,wy){if(!S)return false;
-  if(MAP==="village"&&stepIs("jar")){const i=JARS.findIndex(([x,y])=>Math.hypot(wx-x,wy-(y-14))<24);if(i<0)return false;
+  if(MAP==="village"&&stepIs("jar")){let i=-1,bd=34;JARS.forEach(([x,y],k)=>{const d=Math.hypot(wx-x,wy-(y-14));if(d<bd){bd=d;i=k}});if(i<0)return false;/* 12-01 누르는 범위 24→34, 가장 가까운 항아리 */
     if(Math.hypot(me.x-JARS[i][0],me.y-JARS[i][1])>240){setTarget(300,600);act=null;toast("항아리 가까이 가서 밀어요");return true}
     const [jx,jy]=JARS[i];askYN("항아리를 밀어 볼까?",()=>{fieldShake=T+.5;sfx("hit_heavy",.6);buzz(60);dustAt(jx,jy,i===2?18:8);
       setTimeout(()=>{if(i===2){if(!stepIs("jar"))return;S.fl.hole=1;save();sfx("door_open");setTimeout(()=>sfx("warp",.6),400);dustAt(jx,jy+10,16);toast("드르륵… 항아리가 밀리고 아래로 내려가는 돌계단이 나왔다!");stepDone();return}
@@ -5437,7 +5437,7 @@ function drawField(){const c=ctx;c.save();
     if(stepIs("chest"))CHESTS.forEach(([x,y],i)=>{if(!(S.q.box>>i&1))L.push([y,()=>chest(c,x,y,T)])});
     for(const n of GN)if(n.t<=0)L.push([n.y,()=>{const g=.35+Math.sin(T*3+n.x)*.2;c.fillStyle=`rgba(200,255,170,${g})`;ell(c,n.x,n.y-10,26,14);c.fill();const im=ART["ic-"+n.id];if(im)c.drawImage(im,n.x-22,n.y-44,44,44);else{c.fillStyle="#9be38b";ell(c,n.x,n.y-14,10,10);c.fill()}c.fillStyle=`rgba(255,255,220,${.5+Math.sin(T*5+n.y)*.5})`;star(c,n.x+14,n.y-40,5,4);c.fill()}])}
   if(MAP==="village"){if(S.fl.hole)L.push([600,()=>{c.save();c.fillStyle="#120d0a";ell(c,236,600,34,14);c.fill();c.strokeStyle="#6b5a48";c.lineWidth=2;for(let i=1;i<4;i++){ell(c,236,600-i*1.5,34-i*8,14-i*3.4);c.stroke()}c.restore()}]);
-    else if(stepIs("jar"))L.push([601,()=>{for(const [x,y] of JARS){c.fillStyle=`rgba(255,240,170,${.18+Math.sin(T*3+x)*.12})`;ell(c,x,y-14,20,22);c.fill()}}])}
+    else if(stepIs("jar"))L.push([601,()=>{/* 12-01: 밀 수 있는 앞줄 항아리를 또렷하게(금테 + 밝은 빛) */for(const [x,y] of JARS){const p=.5+Math.sin(T*4+x*.1)*.25;c.fillStyle=`rgba(255,235,150,${.25+p*.2})`;ell(c,x,y-14,22,24);c.fill();c.strokeStyle=`rgba(255,210,63,${.6+p*.4})`;c.lineWidth=3;ell(c,x,y-14,22,24);c.stroke()}}])}
   for(const [id,ox,oy,base] of OCC[MAP]||[]){const im=ART["occ-"+MAP+"-"+id];if(im)L.push([base,()=>c.drawImage(im,ox,oy)])}
   const now=Date.now();
   for(const o of net.near(now))L.push([o.py,()=>{chibi(c,o.px,o.py,o.lk!=null?meLook(o):lookOf(o.s,o.g),{t:T+o.ph,face:o.face,walk:o.walking,cos:o.cosV||undefined,dye:o.dyeV||{}});OTL.push([o.px,o.py,`${o.op?"[운영자] ":""}${o.tiV?`「${o.tiV}」 `:""}Lv${o.lv} ${nmOf(o)}`,o.op?"#ffd23f":null]);if(o.sayB>T&&o.say)sayBubble(c,o.px,o.py,o.say);if(o.bubT>T)bubble(c,o.px,o.py,TALK[o.bub])}]);
