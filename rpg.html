@@ -5202,7 +5202,7 @@ function tapAt(lx,ly){const wx=lx/Z+cam.x,wy=ly/Z+cam.y;tap={x:wx,y:wy,t:T,m:MAP
   /* 11-29 안내 0단계: 반짝이는 곳 근처를 누르면 사람·물건보다 걷기가 먼저 */
   if(gdOn()&&S.gd===0&&gdT&&Math.hypot(wx-gdT.x,wy-gdT.y)<64){setTarget(gdT.x,gdT.y);act=null;return}
   if(objTap(wx,wy))return;if(egTap(wx,wy))return;
-  let hit=null;for(const P of plist(MAP)){const [x,y,w,h]=P.r;if(!P.npc&&wx>x&&wx<x+w&&wy>y&&wy<y+h)hit=P;/* 11-28: 인물은 장소 칸이 아니라 몸을 직접 눌렀을 때만 말 건다(지나가다 땅 눌러도 대화 안 뜨게) */if(P.npc&&Math.hypot(wx-P.npc[0],wy-(P.npc[1]-40))<44)hit=P}
+  let hit=null;for(const P of plist(MAP)){const [x,y,w,h]=P.r;if(!P.npc&&wx>x&&wx<x+w&&wy>y&&wy<y+h)hit=P;if(P.go&&Math.hypot(wx-P.spot[0],wy-(P.spot[1]-30))<70)hit=P;/* 11-28: 인물은 장소 칸이 아니라 몸을 직접 눌렀을 때만 말 건다(지나가다 땅 눌러도 대화 안 뜨게) */if(P.npc&&Math.hypot(wx-P.npc[0],wy-(P.npc[1]-40))<44)hit=P}
   if(hit){setTarget(hit.spot[0],hit.spot[1]);act=hit}else{setTarget(wx,wy);act=null}}
 function setTarget(x,y){const m=MAPS[MAP];x=clamp(x,24,m.w-24);y=clamp(y,40,m.h-14);const p=findPath(me.x,me.y,x,y);
   if(p&&p.length){me.path=p;const e=p[p.length-1];me.tx=e[0];me.ty=e[1]}else{me.path=null;me.tx=x;me.ty=y}net.write()}
@@ -5436,6 +5436,8 @@ function drawField(){const c=ctx;c.save();
     if(stepIs("boss"))L.push([BOSS[1],()=>mist(c,BOSS[0],BOSS[1],T,{boss:1})]);
     if(stepIs("chest"))CHESTS.forEach(([x,y],i)=>{if(!(S.q.box>>i&1))L.push([y,()=>chest(c,x,y,T)])});
     for(const n of GN)if(n.t<=0)L.push([n.y,()=>{const g=.35+Math.sin(T*3+n.x)*.2;c.fillStyle=`rgba(200,255,170,${g})`;ell(c,n.x,n.y-10,26,14);c.fill();const im=ART["ic-"+n.id];if(im)c.drawImage(im,n.x-22,n.y-44,44,44);else{c.fillStyle="#9be38b";ell(c,n.x,n.y-14,10,10);c.fill()}c.fillStyle=`rgba(255,255,220,${.5+Math.sin(T*5+n.y)*.5})`;star(c,n.x+14,n.y-40,5,4);c.fill()}])}
+  /* 12-01 사용자 '맵 이동 포탈이 안 보인다': 출구마다 바닥에 빛나는 고리 + 위아래로 움직이는 화살표(이름표는 맨 위에) */
+  L.push([-1e6,()=>portalDraw(c)]);
   if(MAP==="village"){if(S.fl.hole)L.push([600,()=>{c.save();c.fillStyle="#120d0a";ell(c,236,600,34,14);c.fill();c.strokeStyle="#6b5a48";c.lineWidth=2;for(let i=1;i<4;i++){ell(c,236,600-i*1.5,34-i*8,14-i*3.4);c.stroke()}c.restore()}]);
     else if(stepIs("jar"))L.push([601,()=>{/* 12-01: 밀 수 있는 앞줄 항아리를 또렷하게(금테 + 밝은 빛) */for(const [x,y] of JARS){const p=.5+Math.sin(T*4+x*.1)*.25;c.fillStyle=`rgba(255,235,150,${.25+p*.2})`;ell(c,x,y-14,22,24);c.fill();c.strokeStyle=`rgba(255,210,63,${.6+p*.4})`;c.lineWidth=3;ell(c,x,y-14,22,24);c.stroke()}}])}
   for(const [id,ox,oy,base] of OCC[MAP]||[]){const im=ART["occ-"+MAP+"-"+id];if(im)L.push([base,()=>c.drawImage(im,ox,oy)])}
@@ -5447,7 +5449,7 @@ function drawField(){const c=ctx;c.save();
     crow(c,me.x-me.face*34,me.y-96+Math.sin(T*3)*5,T,.8,me.face);if(me.bub>T)bubble(c,me.x,me.y,TALK[me.e],COS[CS.bubble]&&cosC(CS.bubble,S.dye));if(me.sayB>T&&me.say)sayBubble(c,me.x,me.y,me.say)}]);
   OTL=[];LBR=[];L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
   /* 다른 대원 이름표: 이미 그린 이름표(내 이름·다른 대원)와 겹치면 위로 한 칸씩 비켜 쌓는다 */
-  myLabel(c,me.x,me.y);/* 내 이름표는 사람·NPC 그림을 다 그린 뒤에(가려지지 않게), 다른 대원 이름표보다 먼저 */
+  portalLabels(c);  myLabel(c,me.x,me.y);/* 내 이름표는 사람·NPC 그림을 다 그린 뒤에(가려지지 않게), 다른 대원 이름표보다 먼저 */
   /* 11-28: 겹침 판정에 여백을 두고, 아래(발밑 쪽)부터 → 위 → 옆 순서로 빈자리를 찾는다. 끝내 못 찾으면 흐리게(내 이름이 먼저 읽히게) */
   {const f=lblPx();c.font=`800 ${f}px sans-serif`;const h=f+7,pad=6;const hit=(x,yy,w)=>LBR.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2+pad&&Math.abs(r[1]-yy)<(r[3]+f+6)/2);
     const SPOT=[[0,0],[0,1],[0,2],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[0,3],[0,-2]];
@@ -5458,6 +5460,16 @@ function drawField(){const c=ctx;c.save();
   if(MAP==="forest"){const g=c.createRadialGradient(me.x,me.y-40,80,me.x,me.y-40,520);g.addColorStop(0,"rgba(5,10,30,0)");g.addColorStop(1,"rgba(5,10,30,.38)");c.fillStyle=g;c.fillRect(cam.x,cam.y,VW,VH);
     if(!OPT.low)for(let i=0;i<14;i++){const x=(i*173+T*14)%1200,y=(i*311+Math.sin(T+i)*30)%1700;c.fillStyle=`rgba(220,255,150,${.4+Math.sin(T*3+i)*.4})`;ell(c,x,y,3,3);c.fill()}}
   c.restore()}
+function portalDraw(c){for(const P of plist(MAP)){if(!P.go)continue;const [x,y]=P.spot,p=(Math.sin(T*3)+1)/2;
+    c.save();c.translate(x,y);
+    /* 빛기둥: 출구가 맵 가장자리(화면 아래·버튼 밑)여도 윗부분이 보이게 */
+    const bh=190,bg=c.createLinearGradient(0,0,0,-bh);bg.addColorStop(0,`rgba(150,215,255,${.55+p*.2})`);bg.addColorStop(.7,"rgba(150,215,255,.18)");bg.addColorStop(1,"rgba(150,215,255,0)");
+    c.fillStyle=bg;c.beginPath();c.moveTo(-40,0);c.lineTo(-26,-bh);c.lineTo(26,-bh);c.lineTo(40,0);c.closePath();c.fill();
+    for(let k=0;k<5;k++){const t=(T*.6+k/5)%1;c.fillStyle=`rgba(255,245,200,${(1-t)*.9})`;ell(c,Math.sin(k*2.1+T)*18,-t*bh,3,3);c.fill()}
+    const g=c.createRadialGradient(0,0,4,0,0,52);g.addColorStop(0,`rgba(255,240,170,${.6+p*.25})`);g.addColorStop(.6,`rgba(120,200,255,${.4+p*.2})`);g.addColorStop(1,"rgba(120,200,255,0)");
+    c.fillStyle=g;ell(c,0,0,52,21);c.fill();c.lineWidth=3.5;c.strokeStyle=`rgba(255,215,90,${.75+p*.25})`;ell(c,0,0,38+p*7,15+p*3);c.stroke();
+    const b=Math.sin(T*4)*7;c.translate(0,-bh-14+b);c.fillStyle="#ffd23f";c.strokeStyle="#3b2a3f";c.lineWidth=3;c.beginPath();c.moveTo(-15,-14);c.lineTo(15,-14);c.lineTo(0,6);c.closePath();c.fill();c.stroke();c.restore()}}
+function portalLabels(c){for(const P of plist(MAP)){if(!P.go)continue;const [x,y]=P.spot;if(Math.abs(x-me.x)<20&&Math.abs(y-me.y)<30)continue;label(c,x,Math.max(cam.y+60,y-250),"➜ "+P.n,"#bfe3ff")}}
 function chest(c,x,y,t){c.save();c.translate(x,y);c.fillStyle=`rgba(255,240,150,${.3+Math.sin(t*4)*.2})`;ell(c,0,-14,34,22);c.fill();rr(c,-18,-28,36,24,4);fs(c,"#c8823c",OL);rr(c,-18,-34,36,10,4);fs(c,"#e0a050",OL);rr(c,-4,-26,8,8,2);fs(c,"#ffd84d",OL,1.6);c.restore()}
 /* 이름표: 화면(CSS) 기준 최소 12.5px. 캔버스가 작게 보이는 폰에서도 읽히게 글씨를 키우고 외곽선을 진하게 */
 let CSSK=1;const lblPx=()=>Math.max(15,12.5/(Z*CSSK));
