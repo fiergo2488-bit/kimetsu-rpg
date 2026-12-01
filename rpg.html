@@ -4519,7 +4519,7 @@ const cloud={where:"",dirty:false,last:0,busy:false,pend:null,
   /* 쓰기는 최소 15초 간격(final=페이지를 떠날 때만 예외). 전투 중 받아 둔 기록이 있으면 덮어쓰지 않는다 */
   async push(force,final){if(!S||!this.uid()||this.later||this.ask)return;/* 고르기 전에는 클라우드를 덮어쓰지 않음 */const t=Date.now(),gap=force?15000:20000;if(t-this.last<gap&&!final){clearTimeout(this.pend);this.pend=setTimeout(()=>this.push(),gap-(t-this.last)+50);return}
     if(this.busy)return;save();const d=JSON.stringify(pack(S));
-    if(d.length>=(window.GK_SAVE_MAX||7900)){if(!this.bigWarn){this.bigWarn=1;toast("기록이 커서 클라우드에 못 올렸어요. 안 쓰는 장비를 팔아 주세요")}this.where="폰";hud(true);return}
+    if(d.length>=29000){if(!this.bigWarn){this.bigWarn=1;toast("기록이 커서 클라우드에 못 올렸어요. 안 쓰는 장비를 팔아 주세요")}this.where="폰";hud(true);return}
     this.busy=true;this.last=t;
     try{const db=await GKAuth.db();await db.set("rpgSaves/"+this.uid(),{v:1,p:this.prog(S),d,at:db.now()});this.dirty=false;this.where="클라우드";this.failN=0;hud(true)}
     catch(e){/* 규칙: 직전 저장 15초 안에는 거절(PERMISSION_DENIED) → 조용히 16초 뒤 다시 */const den=/permission/i.test(String(e&&(e.code||e.message)||e));
@@ -6112,7 +6112,8 @@ function bag(){const st=stats(),FS=FORMS[S.s];const T_=[["eq","장비"],["use","
   else if(bagTab==="cos")body=cosTab();
   else if(bagTab==="pet")body=`<p class="rp-note">동료는 2마리까지 함께 다녀요. (진화하면 이름이 바뀌고 조금 커져요)</p>`+DB.pets.map(P=>{const p=S.pets.find(x=>x.id===P.id),on=S.party.includes(P.id);return`<div class="rp-item"><div><b>${p?(p.lv>=P.evo?P.evoN:P.n)+" Lv"+p.lv:"??? "+P.n}</b><small>${P.sk.n} · ${P.d} · 최대 Lv${P.max} · Lv${P.evo} 진화</small></div>${p?`<button class="rp-pb ${on?"hot":""}" data-p="party:${P.id}">${on?"함께":"쉬기"}</button>`:""}</div>`}).join("");
   else body=`<p class="rp-note">상성: 물 → 화염 → 짐승 → 번개 → 물 (화살표 쪽에 1.5배). 숲의 기운 색이 첫 혈귀 속성이에요. 익힌 형: ${FS.filter((F,i)=>learned(i)).map((F,i)=>F.n).join(", ")||"없음"}</p>
-    <div class="rp-item"><div><b>✏️ 이름 바꾸기</b><small>다른 대원에게 보이는 이름</small></div><button class="rp-pb" data-p="nmpanel">바꾸기</button></div>
+    <div class="rp-item"><div><b>✏️ 이름 바꾸기</b><small>다른 대원에게 보이는 이름</small></div><button class="rp-pb" data-p="nmpanel">바꾸기</button></div>${net.admin?`
+    <div class="rp-item"><div><b>📢 운영자 말하기</b><small>같은 곳의 대원 모두에게 보여요 · 60자</small></div><button class="rp-pb hot" data-p="saypanel">말하기</button></div>`:""}
     <div class="rp-item"><div><b>💌 친구 초대하기</b><small>카톡으로 게임 링크 보내기</small></div><button class="rp-pb hot" data-p="invite">보내기</button></div>
     <div class="rp-item"><div><b>❓ 도움말</b><small>조작법 · 버튼 뜻 · 지금 할 일</small></div><button class="rp-pb hot" data-p="help">보기</button></div>
     <div class="rp-item"><div><b>👘 코디</b><small>겉모습만 바꾸는 옷·소품 — 가방 → 코디 탭</small></div></div>
@@ -6214,6 +6215,7 @@ $("pBody").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(
   else if(k==="help")helpOpen();
   else if(k==="quest")questOpen();
   else if(k==="nmpanel")nmPanel();
+  else if(k==="saypanel")sayPanel();
   else if(k==="invite")shareGo("invite");
   else if(k==="saysend"){const i=$("sayIn");if(i&&net.say(i.value)){closePanel(true);toast("보냈어요")}}
   else if(k==="nmset"){const i=$("nmIn2");if(i&&nmSet(i.value)){sfx("quest_done");closePanel(true);toast(`이제 「${S.nm}」(이)에요!`)}}
